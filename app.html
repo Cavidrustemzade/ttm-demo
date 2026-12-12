@@ -23072,5 +23072,349 @@ html:not(.sp-vt) #sp-detail>*{animation:none}
   }
 })();
 </script>
+<style id="sf-css">
+#pdf-sinaq-btn{width:100%;margin-top:8px}.pm-foot{flex-wrap:wrap}.pm-foot #pdf-sinaq-btn{flex:1 0 100%;margin-top:0;background:#fff}
+#sf-ov{position:fixed;inset:0;z-index:100000;background:#59606b;display:flex;flex-direction:column}
+#sf-ov .sf-bar{background:#fff;padding:8px 10px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13px;font-weight:700;color:#0B3C5D}
+#sf-ov .sf-bar input[type=range]{width:110px;vertical-align:middle;padding:0}
+#sf-ov .sf-bar input[type=checkbox]{width:auto;vertical-align:middle;margin:0 4px 0 0}
+#sf-ov button{border:0;border-radius:10px;padding:9px 14px;font-weight:800;font-family:inherit;cursor:pointer}
+#sf-ov .sf-print{background:#0B3C5D;color:#fff}
+#sf-ov button:disabled{opacity:.5}
+#sf-ov iframe{flex:1;border:0;width:100%;background:#59606b}
+</style>
+<script>
+/* ===== Sınaq formatında PDF (HTML + brauzer çapı). Köhnə jsPDF funksiyasına toxunmur ===== */
+(function () {
+  const $ = id => document.getElementById(id);
+  const gbtn = $("pdf-generate-btn");
+  if (!gbtn) return;
+  const L = "ABCDEFGH";
+  const MM = 96 / 25.4, COL_H = 264; // sütun hündürlüyü (mm)
+  const KATEX_CSS = "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css";
+
+  gbtn.insertAdjacentHTML("afterend", `<button type="button" class="btn-outline" id="pdf-sinaq-btn">Sınaq formatında PDF</button>`);
+
+  const CSS = `
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{background:#fff;color:#000;font-family:"Times New Roman","Liberation Serif",Tinos,serif;font-size:10.8pt;line-height:1.22;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.page{position:relative;width:210mm;height:296.8mm;overflow:hidden;background:#fff;break-after:page;page-break-after:always}
+.page:last-child{break-after:auto;page-break-after:auto}
+.hd{position:absolute;left:13mm;right:13mm;top:8mm;height:7.4mm;border-bottom:.7mm solid #000;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:3mm;padding-bottom:.8mm;font-weight:700;font-style:italic;font-size:12.5pt;white-space:nowrap}
+.hd span:last-child{text-align:right;overflow:hidden}
+.col{position:absolute;top:17.8mm;width:86.5mm;height:${COL_H}mm}
+.col.c0{left:13mm}.col.c1{left:110.5mm}
+.vl{position:absolute;left:105mm;top:17.8mm;height:${COL_H}mm;border-left:.35mm solid #000}
+.wm{position:absolute;left:105mm;top:${17.8 + COL_H / 2}mm;transform:translate(-50%,-50%) rotate(-90deg);background:#fff;padding:0 3mm;font:italic 700 9.5pt "Courier New",Courier,monospace;white-space:nowrap}
+.pn{position:absolute;left:0;right:0;top:286.5mm;text-align:center;font:10pt Calibri,Carlito,Arial,sans-serif}
+.blk{display:flow-root;width:86.5mm}
+.subj{background:#bfbfbf;text-align:center;font-weight:700;font-size:13pt;width:74mm;padding:.6mm 0;margin-bottom:1.6mm}
+.sec{text-align:center;font-weight:700;font-style:italic;margin-bottom:2mm}
+.sit{border:.3mm solid #000;padding:1.6mm 2mm;margin-bottom:3mm;text-align:justify;overflow-wrap:break-word}
+.sit img{display:block;max-width:100%;max-height:80mm;margin:1.5mm auto 0}
+.q{display:flex;align-items:flex-start}
+.n{flex:0 0 7.3mm}
+.b{flex:1;min-width:0}
+.tx{white-space:pre-line;text-align:justify;overflow-wrap:break-word}
+.qi{display:block;margin:1.2mm auto;max-width:80%;max-height:55mm}
+.qi.full{width:100%;max-width:100%;max-height:none;margin:0}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3mm 2mm;margin-top:.8mm;align-items:baseline}
+.opts.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.opts.c1{grid-template-columns:minmax(0,1fr)}
+.opt{overflow-wrap:break-word;min-width:0}
+.opt>span{display:inline-block;max-width:100%}
+.opts.pics{gap:1.5mm}.opts.pics .opt{display:flex;align-items:flex-start;gap:1mm}.opts.pics img{max-width:calc(100% - 6mm);max-height:30mm}
+.katex{font-size:1.04em}
+.katex-display{margin:.3em 0}
+.ans{position:absolute;left:13mm;right:13mm;top:19mm}
+.ans .subj{margin:0 auto 3mm}
+.ans table{width:100%;border-collapse:collapse}
+.ans td{border:.25mm solid #000;padding:.7mm 1.5mm;vertical-align:middle}
+.ans td:first-child{width:12mm;text-align:center;font-weight:700}
+.noans .anspage{display:none}
+#meas{position:absolute;left:0;top:0;width:86.5mm;visibility:hidden}
+@media screen{body{background:#59606b}.page{margin:0 auto 4mm}}
+@media print{html,body{background:#fff}body{zoom:1!important}.page{margin:0}.noans .page.lastq{break-after:auto;page-break-after:auto}}`;
+
+  function tex(s) {
+    s = String(s == null ? "" : s);
+    if (!window.ttmTeXSplit) return esc(s);
+    return window.ttmTeXSplit(s).map(p => {
+      if (p.t != null) return esc(p.t);
+      try { return katex.renderToString(p.m, { displayMode: p.d, throwOnError: false, strict: "ignore", output: "html" }); }
+      catch (e) { return esc(p.m); }
+    }).join("");
+  }
+  async function katexReady() {
+    ttmTeX(document.createElement("div"));
+    for (let i = 0; i < 150 && !(window.katex && katex.renderToString); i++) await new Promise(r => setTimeout(r, 100));
+    if (!(window.katex && katex.renderToString)) throw new Error("Düstur kitabxanası yüklənmədi, interneti yoxlayın");
+  }
+  const isMcq = q => !q.type || q.type === "mcq";
+  const hasOpts = q => Array.isArray(q.options) && !q.options.every((o, k) => !String(o).trim() || String(o).trim() === L[k]);
+  const isPic = o => /^(data:image\/|https?:\/\/\S+\.(png|jpe?g|webp|gif|svg)(\?\S*)?$)/i.test(String(o).trim());
+
+  function questionHtml(q, num) {
+    const full = !String(q.text || "").trim();
+    let body = full ? "" : `<div class="tx">${tex(q.text)}</div>`;
+    if (q.imageBase64) body += `<img class="qi${full ? " full" : ""}" src="${esc(q.imageBase64)}">`;
+    if (isMcq(q) && hasOpts(q)) {
+      const pics = q.options.some(isPic);
+      body += `<div class="opts${pics ? " pics" : ""}">` + q.options.map((o, k) =>
+        `<div class="opt">${pics && isPic(o) ? `${L[k]}) <img src="${esc(o)}">` : `<span>${L[k]}) ${tex(o)}</span>`}</div>`).join("") + `</div>`;
+    }
+    return `<div class="q">${q.pdfNum ? "" : `<div class="n">${num}.</div>`}<div class="b">${body}</div></div>`;
+  }
+
+  // Hər blok = bir sual (+ ona yapışıq başlıqlar). Blok heç vaxt bölünmür.
+  function makeBlocks(qs, texts, o) {
+    const situ = !/dili|ədəbiyyat|english/i.test(o.subject);
+    const blocks = [];
+    let lastSubj = null, lastText = null, lastType = null;
+    qs.forEach((q, i) => {
+      let head = "";
+      const subj = q.subject || o.subject;
+      if (subj && subj !== lastSubj) { head += `<div class="subj">${esc(subj)}</div>`; lastType = null; }
+      lastSubj = subj;
+      const t = q.textId ? texts.find(x => x.id === q.textId) : null;
+      const type = isMcq(q) ? "mcq" : q.type;
+      if (t && t.id !== lastText) {
+        const imgs = t.images || (t.imageBase64 ? [t.imageBase64] : []);
+        head += `<div class="sec">${esc(situ ? "Situasiya tipli tapşırıqlar" : (t.title || ""))}</div><div class="sit"><div class="tx">${tex(t.content || "")}</div>${imgs.map(s => `<img src="${esc(s)}">`).join("")}</div>`;
+      } else if (!t && type !== "mcq" && (type !== lastType || lastText)) {
+        let j = i;
+        while (j + 1 < qs.length && qs[j + 1].type === q.type && !qs[j + 1].textId && (qs[j + 1].subject || o.subject) === subj) j++;
+        const what = type === "open" ? "Cavabların kodlaşdırılması tələb olunan" : "Həllin ətraflı şəkildə yazılması tələb olunan";
+        head += `<div class="sec">${what}<br>açıq tipli tapşırıqlar, ${o.start + i}~${o.start + j}</div>`;
+      }
+      lastText = t ? t.id : null;
+      lastType = type;
+      blocks.push({ head, body: questionHtml(q, o.start + i) });
+    });
+    return blocks;
+  }
+
+  // G verilmiş halda sualları ardıcıl sütunlara yığır
+  function pack(hs, G) {
+    const cols = [[]];
+    let y = 0;
+    hs.forEach((h, i) => {
+      const add = (cols[cols.length - 1].length ? G : 0) + h;
+      if (y + add > COL_H && cols[cols.length - 1].length) { cols.push([i]); y = h; }
+      else { cols[cols.length - 1].push(i); y += add; }
+    });
+    return cols;
+  }
+  // 16–24 mm arasında: ən az sütun, sonra sütun altında ən az boşluq
+  function bestG(hs) {
+    let best = null;
+    for (let G = 16; G <= 24; G += 0.5) {
+      const cols = pack(hs, G);
+      const waste = cols.slice(0, -1).reduce((s, c) => {
+        const free = COL_H - c.reduce((a, i) => a + hs[i], 0) - G * (c.length - 1);
+        return s + free * free;
+      }, 0);
+      const score = cols.length * 1e7 + waste;
+      if (!best || score < best.score) best = { G, score };
+    }
+    return best.G;
+  }
+
+  const header = o => `<div class="hd"><span>${esc(o.left)}</span><span>${o.cls ? "Sinif -" + esc(o.cls) : ""}</span><span>${esc(o.right)}</span></div>`;
+
+  async function assets(doc) {
+    await Promise.all([...doc.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+    void doc.body.offsetHeight;
+    await doc.fonts.ready;
+  }
+
+  // Variant sütunlarının sayı: real enə görə 3 → 2 → 1
+  function fitOptions(root) {
+    root.querySelectorAll(".opts:not(.pics)").forEach(g => {
+      const spans = [...g.querySelectorAll(".opt>span")];
+      spans.forEach(s => s.style.whiteSpace = "nowrap");
+      g.className = "opts c1";
+      spans.forEach(s => s.style.maxWidth = "none");
+      const mx = Math.max(0, ...spans.map(s => s.getBoundingClientRect().width)), W = g.clientWidth, gap = 2 * MM;
+      const n = [3, 2].find(p => mx <= (W - gap * (p - 1)) / p) || 1;
+      g.className = "opts c" + n;
+      spans.forEach(s => { s.style.maxWidth = ""; s.style.whiteSpace = n > 1 || mx <= W ? "nowrap" : "normal"; });
+    });
+  }
+
+  function measure(doc, html) {
+    const m = doc.getElementById("meas");
+    m.innerHTML = `<div class="blk">${html}</div>`;
+    return m.firstChild.getBoundingClientRect().height / MM;
+  }
+
+  // hündürlükləri ölç; sütundan hündür blok kiçildilir (bölünmür)
+  async function prepare(doc, blocks, o) {
+    const m = doc.getElementById("meas");
+    m.innerHTML = blocks.map(b => `<div class="blk">${b.head}${b.body}</div>`).join("");
+    await assets(doc);
+    fitOptions(m);
+    const out = [];
+    [...m.children].forEach((el, i) => {
+      const h = el.getBoundingClientRect().height / MM;
+      out.push({ html: el.innerHTML, h, i });
+    });
+    const res = [];
+    for (const it of out) {
+      // situasiya mətni + sual bir sütuna sığmırsa, mətn ayrıca blok olur
+      if (it.h > COL_H && blocks[it.i].head.includes('class="sit"')) {
+        const tmp = doc.createElement("div"); tmp.innerHTML = it.html;
+        const q = tmp.querySelector(":scope > .q"); q.remove();
+        for (const part of [tmp.innerHTML, q.outerHTML]) res.push({ html: part, h: measure(doc, part) });
+      } else res.push(it);
+    }
+    res.forEach(it => {
+      if (it.h > COL_H) {
+        const s = (COL_H - 1) / it.h;
+        it.html = `<div style="height:${COL_H - 1}mm;overflow:hidden"><div style="width:86.5mm;transform:scale(${s});transform-origin:top center">${it.html}</div></div>`;
+        it.h = COL_H - 1;
+      }
+    });
+    m.innerHTML = "";
+    return res;
+  }
+
+  function answerRows(qs, o) {
+    return qs.map((q, i) => {
+      let a;
+      if (isMcq(q)) {
+        const k = q.correctIndex, v = hasOpts(q) && !isPic(q.options[k]) ? q.options[k] : "";
+        a = L[k] ? `${L[k]})${v ? " " + tex(v) : ""}` : "—";
+      } else a = q.correctAnswer ? tex(q.correctAnswer) : "—";
+      return `<tr><td>${o.start + i}</td><td>${a}</td></tr>`;
+    });
+  }
+
+  async function render(doc, blocks, qs, o) {
+    const hs = blocks.map(b => b.h);
+    const G = o.G || bestG(hs);
+    const cols = pack(hs, G);
+    let html = "", page = 0;
+    for (let c = 0; c < cols.length; c += 2) {
+      page++;
+      html += `<div class="page${c + 2 >= cols.length ? " lastq" : ""}">${header(o)}<div class="vl"></div><div class="wm">tamtedris.az - Sınaq İmtahanı</div>` +
+        [0, 1].map(s => `<div class="col c${s}">${(cols[c + s] || []).map((i, k) => `<div class="blk" style="margin-top:${k ? G : 0}mm">${blocks[i].html}</div>`).join("")}</div>`).join("") +
+        `<div class="pn">${page}</div></div>`;
+    }
+    // Cavablar səhifələri
+    const title = `<div class="subj">${esc(o.subject ? o.subject + " — Cavablar" : "Cavablar")}</div>`;
+    const rows = answerRows(qs, o), m = doc.getElementById("meas");
+    m.style.width = "184mm";
+    m.innerHTML = `<div class="ans" style="position:static"><table>${rows.join("")}</table></div>`;
+    await assets(doc);
+    const rh = [...m.querySelectorAll("tr")].map(r => r.getBoundingClientRect().height / MM);
+    m.innerHTML = ""; m.style.width = "";
+    let part = [], used = 0;
+    const flush = () => {
+      if (!part.length) return;
+      page++;
+      html += `<div class="page anspage">${header(o)}<div class="ans">${title}<table>${part.join("")}</table></div><div class="pn">${page}</div></div>`;
+      part = []; used = 0;
+    };
+    rows.forEach((r, i) => { if (used + rh[i] > 252) flush(); part.push(r); used += rh[i]; });
+    flush();
+    doc.getElementById("pages").innerHTML = html;
+    await assets(doc);
+    return { G, pages: page };
+  }
+
+  function options() {
+    const v = id => (($(id) || {}).value || "").trim();
+    const cover = document.querySelector('#exam-cover-subjects [aria-pressed="true"]');
+    return {
+      right: v("pdf-title-field") || v("exam-title") || "Sınaq №1",
+      cls: v("pdf-class-field").replace(/\s*-?\s*c[iıuü]\s+sinif/i, ""),
+      subject: cover ? cover.textContent.trim() : "",
+      left: "Azərbaycan bölməsi", start: 1, G: 0
+    };
+  }
+
+  async function open() {
+    if (!examQuestions.length) { toast("Əvvəlcə sual əlavə edin"); return; }
+    const qs = examQuestions.slice(), texts = examTexts.slice(), o = options();
+    const ov = document.createElement("div");
+    ov.id = "sf-ov";
+    ov.innerHTML = `<div class="sf-bar">
+      <button type="button" class="sf-x">✕</button>
+      <button type="button" class="sf-print" disabled>Çap et / PDF saxla</button>
+      <label><input type="checkbox" class="sf-auto" checked>Avto boşluq</label>
+      <label><input type="range" class="sf-g" min="10" max="30" step="0.5" value="18"> <span class="sf-gv"></span></label>
+      <label><input type="checkbox" class="sf-ans" checked>Cavablar səhifəsi</label>
+      <button type="button" class="sf-more">✎ Başlıq</button>
+      <span class="sf-st">Hazırlanır…</span>
+      <div class="sf-fields" style="display:none;width:100%">
+        <div class="field-row">
+          <div class="field"><label>Sol yazı</label><input data-k="left" value="${esc(o.left)}"></div>
+          <div class="field"><label>Sinif</label><input data-k="cls" value="${esc(o.cls)}"></div>
+          <div class="field"><label>Sağ yazı</label><input data-k="right" value="${esc(o.right)}" placeholder="I qrup · Sınaq №1"></div>
+          <div class="field"><label>Fənn</label><input data-k="subject" value="${esc(o.subject)}"></div>
+          <div class="field"><label>İlk sualın nömrəsi</label><input data-k="start" type="number" min="1" value="1"></div>
+        </div>
+      </div></div><iframe title="Sınaq PDF"></iframe>`;
+    document.body.appendChild(ov);
+    const q = s => ov.querySelector(s), frame = q("iframe"), doc = frame.contentDocument;
+    q(".sf-x").onclick = () => ov.remove();
+    q(".sf-more").onclick = () => { const f = q(".sf-fields"); f.style.display = f.style.display === "none" ? "block" : "none"; };
+    const zoom = () => { doc.body.style.zoom = Math.min(1, frame.clientWidth / (214 * MM)); };
+    const noans = () => doc.body.classList.toggle("noans", !q(".sf-ans").checked);
+    q(".sf-ans").onchange = noans;
+
+    let prepared = null, busy = false, again = 0;
+    // level 2: blokları yenidən qur, level 1: yalnız yerləşdirmə
+    async function update(level) {
+      again = Math.max(again, level);
+      if (busy) return;
+      busy = true; q(".sf-print").disabled = true; q(".sf-st").textContent = "Hazırlanır…";
+      try {
+        while (again) {
+          const lv = again; again = 0;
+          doc.body.style.zoom = 1;
+          if (lv === 2 || !prepared) prepared = await prepare(doc, makeBlocks(qs, texts, o), o);
+          const r = await render(doc, prepared, qs, o);
+          noans(); zoom();
+          if (!o.G) q(".sf-g").value = r.G;
+          q(".sf-gv").textContent = r.G + " mm";
+          q(".sf-st").textContent = r.pages + " səhifə";
+        }
+        q(".sf-print").disabled = false;
+      } catch (e) { console.error(e); q(".sf-st").textContent = "Xəta: " + errAz(e); }
+      busy = false;
+    }
+    q(".sf-g").oninput = e => { q(".sf-auto").checked = false; o.G = +e.target.value; q(".sf-gv").textContent = o.G + " mm"; };
+    q(".sf-g").onchange = () => update(1);
+    q(".sf-auto").onchange = e => { o.G = e.target.checked ? 0 : +q(".sf-g").value; update(1); };
+    ov.querySelectorAll("[data-k]").forEach(el => el.onchange = () => {
+      o[el.dataset.k] = el.dataset.k === "start" ? Math.max(1, parseInt(el.value, 10) || 1) : el.value.trim();
+      update(2);
+    });
+    q(".sf-print").onclick = () => {
+      const old = document.title, name = o.right || "sinaq";
+      document.title = doc.title = name;
+      frame.contentWindow.focus();
+      frame.contentWindow.print();
+      setTimeout(() => { document.title = old; }, 3000);
+    };
+
+    try {
+      await katexReady();
+      doc.open();
+      doc.write(`<!DOCTYPE html><html lang="az"><head><meta charset="utf-8"><link rel="stylesheet" href="${KATEX_CSS}"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap"><style>${CSS}</style></head><body><div id="meas"></div><div id="pages"></div></body></html>`);
+      doc.close();
+      // stil faylları gələnə qədər gözlə (ən çox 8 san.)
+      await Promise.race([
+        Promise.all([...doc.querySelectorAll("link")].map(l => l.sheet ? 0 : new Promise(r => { l.onload = l.onerror = r; }))),
+        new Promise(r => setTimeout(r, 8000))
+      ]);
+      await update(2);
+    } catch (e) { console.error(e); q(".sf-st").textContent = "Xəta: " + errAz(e); }
+  }
+  $("pdf-sinaq-btn").addEventListener("click", open);
+})();
+</script>
 </body>
 </html>
