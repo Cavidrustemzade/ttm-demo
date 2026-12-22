@@ -4,192 +4,368 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="referrer" content="no-referrer">
-<title>Canlı dərs — Tam Tədris Mərkəzi</title>
+<meta name="referrer" content="strict-origin">
+<meta name="theme-color" content="#0f2754">
+<title>TTM Meet — canlı dərs</title>
 <style>
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#e2e8f0;color:#0f172a;display:flex;flex-direction:column}
+body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#e8effc;color:#0f172a;display:flex;flex-direction:column;overflow:hidden}
 [hidden]{display:none!important}
 button,input{font:inherit}
-button{border:0;border-radius:12px;min-height:46px;padding:0 18px;font-weight:600;cursor:pointer;background:#f1f5f9;color:#0f172a}
+button{border:0;border-radius:14px;min-height:48px;padding:0 18px;font-weight:600;cursor:pointer;background:#e2eaf8;color:#0f172a;display:inline-flex;align-items:center;justify-content:center;gap:8px;-webkit-tap-highlight-color:transparent}
+button:active{opacity:.85}button:disabled{opacity:.55}
 button:focus-visible,input:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
-.primary{background:#1d4ed8;color:#fff}.red{background:#dc2626;color:#fff}
-#join{margin:auto;width:min(400px,calc(100% - 32px));background:#fff;border-radius:18px;padding:26px}
-h1{font-size:23px;margin:0 0 6px}p{margin:0 0 18px;color:#475569}
-label{display:block;font-weight:600;margin-bottom:6px}
-input{width:100%;min-height:48px;border:1px solid #94a3b8;border-radius:12px;padding:0 14px;margin-bottom:14px;background:#fff;color:inherit}
-#go{width:100%}
-#err{color:#b91c1c;margin:14px 0 0}
-#room{flex:1;display:flex;flex-direction:column;min-height:0}
-#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
-canvas{background:#fff;display:block}
-#scr{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0f172a}
-#wait{position:absolute;left:12px;right:12px;text-align:center;color:#475569;pointer-events:none}
-#bar{background:#fff;display:flex;gap:10px;align-items:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
-#st{flex:1;min-width:0;color:#475569;font-size:14px}
+svg{width:22px;height:22px;fill:currentColor;flex:none}
+.blue{background:#1d4ed8;color:#fff}.red{background:#dc2626;color:#fff}.amber{background:#fbbf24}
+header{background:#0f2754;color:#fff;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;font-weight:600;font-size:18px}
+header i{width:34px;height:34px;border-radius:10px;background:#2563eb;display:grid;place-items:center}
+header span{margin-left:auto;font-weight:500;font-size:15px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
+.card{margin:auto;width:min(420px,calc(100% - 32px));background:#fff;border-radius:22px;padding:26px}
+h1{font-size:23px;line-height:1.25;margin:0 0 6px}p{margin:0 0 18px;color:#475569}
+label{display:block;font-weight:600;margin:0 0 6px}
+input{width:100%;min-height:50px;border:1px solid #94a3b8;border-radius:14px;padding:0 14px;margin-bottom:14px;background:#fff;color:inherit}
+.card>button,.card form>button{width:100%;margin-top:10px}
+.err{color:#b91c1c;margin:14px 0 0}
+.me{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.me b{display:block;font-size:19px;line-height:1.3}.me small{color:#475569;font-size:15px}
+.av{width:64px;height:64px;border-radius:50%;background:#3b68b0 center/cover;color:#fff;font-weight:600;display:grid;place-items:center;flex:none;font-size:24px}
+.lvl{height:8px;border-radius:4px;background:#e2eaf8;overflow:hidden;margin:12px 0 4px}.lvl i{display:block;height:100%;width:0;background:#16a34a}
+.hint{font-size:15px;color:#475569;margin:0}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid #cbd9f3;border-top-color:#1d4ed8;animation:s 1s linear infinite;margin:0 auto 18px}
+@keyframes s{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+#room{flex:1;min-height:0;display:flex;flex-direction:column}
+#stage{flex:1;min-height:0;position:relative;background:#0b1730;overflow:hidden}
+#scr{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#grid{position:absolute;inset:0;overflow:auto;display:grid;gap:10px;padding:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:minmax(132px,1fr)}
+.t{background:#1e2d4e;border-radius:16px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px 8px;min-width:0;border:3px solid transparent}
+.t.sp{border-color:#60a5fa}
+.t .n{display:flex;align-items:center;gap:6px;max-width:100%;font-size:15px}
+.t .n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t svg{width:17px;height:17px;color:#f87171}.t.on svg{color:#4ade80}
+#full{position:absolute;right:10px;bottom:10px;width:48px;padding:0;background:rgba(15,23,42,.72);color:#fff}
+#msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);max-width:calc(100% - 24px);background:#0f172a;color:#fff;padding:9px 16px;border-radius:14px;font-size:15px;text-align:center}
+#sound{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+#bar{background:#fff;display:flex;gap:8px;align-items:center;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+#bar button{flex:1;max-width:220px;padding:0 8px;white-space:nowrap}
+#leave{flex:none!important;width:56px}
+@media (max-height:480px){header{display:none}#bar{padding:6px 12px calc(6px + env(safe-area-inset-bottom))}#bar button{min-height:44px}.card{padding:18px 22px}}
 </style>
 </head>
 <body>
-<form id="join">
-  <h1>Canlı dərs</h1>
-  <p>Müəllimin lövhəsini görəcək, onu eşidəcək və mikrofonla danışa biləcəksən. Dərs yazıla bilər.</p>
-  <label for="name">Ad və soyad</label>
-  <input id="name" maxlength="40" autocomplete="name" required>
-  <button id="go" class="primary">Dərsə qoşul</button>
-  <div id="err" role="alert"></div>
-</form>
-<div id="room" hidden>
-  <div id="stage"><canvas id="cv" aria-label="Müəllimin lövhəsi"></canvas><video id="scr" autoplay playsinline muted hidden aria-label="Müəllimin ekranı"></video><div id="wait">Müəllim gözlənilir…</div></div>
-  <div id="bar">
-    <button id="mic">Mikrofonu aç</button>
-    <div id="st" role="status"></div>
-    <button id="leave">Çıx</button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<path id="i-mic" d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zM17.3 11c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>
+<path id="i-off" d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zM14.98 11.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z"/>
+<path id="i-hand" d="M9 4.3V5.5v8.3l-2.4-2.6c-.5-.6-1.3-.8-2-.4-.7.4-1 1.3-.5 2.1l3.7 5.8C9.2 20.9 10.8 22 13.500 22c3.6 0 6.200-2.500 6.200-6.500V7a1.400 1.400 0 0 0-2.800 0v5h-.8V4.500a1.500 1.500 0 0 0-3 0V11h-.8V3.500a1.500 1.500 0 0 0-3 0z"/>
+<path id="i-exit" d="M10.090 15.590L11.500 17l5-5-5-5-1.410 1.410L12.670 11H3v2h9.670l-2.580 2.590zM19 3H5a2 2 0 0 0-2 2v4h2V5h14v14H5v-4H3v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/>
+<path id="i-full" d="M7 14H5v5h5v-2H7v-3zM5 10h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
+<path id="i-cam" d="M17 10.500V7c0-.550-.450-1-1-1H4c-.550 0-1 .450-1 1v10c0 .550.450 1 1 1h12c.550 0 1-.450 1-1v-3.500l4 4v-11l-4 4z"/>
+</defs></svg>
+<header><i><svg viewBox="0 0 24 24"><use href="#i-cam"/></svg></i>TTM Meet<span id="ttl"></span></header>
+<main>
+  <section id="v-load" class="card" style="text-align:center"><div class="spin"></div><p id="loadt" style="margin:0">Yüklənir…</p></section>
+  <section id="v-login" class="card" hidden>
+    <h1>Hesabına daxil ol</h1><p>tamtedris.az-da istifadə etdiyin istifadəçi adı və şifrəni yaz.</p>
+    <form id="lf">
+      <label for="u">İstifadəçi adı</label><input id="u" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="p">Şifrə</label><input id="p" type="password" autocomplete="current-password" required>
+      <button class="blue" id="lb">Daxil ol</button>
+    </form>
+    <div class="err" id="lerr" role="alert"></div>
+  </section>
+  <section id="v-lobby" class="card" hidden>
+    <div class="me"><div class="av" id="mav"></div><div><b id="mname"></b><small id="mgrp"></small></div></div>
+    <button class="blue" id="join">Dərsə qoşul</button>
+    <button id="test">Mikrofonu yoxla</button>
+    <div id="tst" hidden><div class="lvl"><i id="lv"></i></div><p class="hint" id="tstt" role="status">Bir söz de. Zolaq tərpənirsə, mikrofon işləyir.</p></div>
+    <p class="hint" style="margin-top:16px">Mikrofon bağlı qoşulursan. Dərs videoya yazıla bilər.</p>
+    <button id="other" style="background:none;color:#1d4ed8;min-height:44px">Başqa hesabla daxil ol</button>
+    <div class="err" id="jerr" role="alert"></div>
+  </section>
+  <section id="v-wait" class="card" style="text-align:center" hidden>
+    <div class="spin"></div><h1 id="wt">Müəllim səni qəbul etməlidir</h1><p id="wp">Bir az gözlə, səhifəni bağlama.</p><button id="wleave">Çıx</button>
+  </section>
+  <div id="room" hidden>
+    <div id="stage">
+      <div id="grid"></div>
+      <video id="scr" autoplay playsinline muted hidden aria-label="Müəllimin ekranı"></video>
+      <button id="full" aria-label="Tam ekran" hidden><svg viewBox="0 0 24 24"><use href="#i-full"/></svg></button>
+      <button id="sound" class="blue" hidden>Səsi açmaq üçün bas</button>
+      <div id="msg" role="status" hidden></div>
+    </div>
+    <div id="bar">
+      <button id="mic"></button>
+      <button id="hand"><svg viewBox="0 0 24 24"><use href="#i-hand"/></svg><span>Əl qaldır</span></button>
+      <button id="leave" class="red" aria-label="Dərsdən çıx"><svg viewBox="0 0 24 24"><use href="#i-exit"/></svg></button>
+    </div>
   </div>
-</div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js"></script>
 <script>
 (function(){
 'use strict';
-var W=1600,H=900,TOPIC='lovhe',TEACHER='muellim';
+var TOPIC='ders',TEACHER='muellim';
 var $=function(i){return document.getElementById(i)};
 var q=new URLSearchParams(location.hash.slice(1)),ders=q.get('d'),srv=q.get('s');
-var LK=window.LivekitClient,room=null,left=false,synced=false,asker=0,wake=null;
+var LK=window.LivekitClient,fb=window.firebase;
+var me=null,room=null,inside=false,left=false,admitted=false,hand=false,vt=null,others=[],title='',told='',wake=null,helloT=0,retry=0,busy=false;
 
-// ---- lövhə ----
-var cv=$('cv'),cx=cv.getContext('2d'),strokes=new Map(),dirty=false,k=1;
-function size(){
-  var r=$('stage').getBoundingClientRect(),s=Math.min(r.width/W,r.height/H);
-  if(!(s>0))return;
-  var d=Math.min(window.devicePixelRatio||1,3);
-  cv.style.width=W*s+'px';cv.style.height=H*s+'px';
-  cv.width=Math.round(W*s*d);cv.height=Math.round(H*s*d);k=cv.width/W;paint();
+// ---- ekranlar ----
+var V=['v-load','v-login','v-lobby','v-wait','room'];
+function view(v){V.forEach(function(x){$(x).hidden=x!==v})}
+function load(t){$('loadt').textContent=t;view('v-load')}
+function initials(n){return n.trim().split(/\s+/).slice(0,2).map(function(w){return w[0]||''}).join('').toLocaleUpperCase('az')}
+var COL=['#3b68b0','#8354a0','#347a80','#5850b0','#367a56','#926048','#a04868','#466e8c'];
+function color(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return COL[h%COL.length]}
+function avatar(el,name,id,photo){
+  el.textContent=photo?'':initials(name);el.style.backgroundColor=color(id);
+  el.style.backgroundImage=photo?'url("'+photo+'")':'';
 }
-function line(s){
-  var p=s.p,n=p.length;
-  if(n<2)return;
-  cx.strokeStyle=s.c;cx.lineWidth=s.w;cx.beginPath();cx.moveTo(p[0],p[1]);
-  for(var i=2;i<n;i+=2)cx.quadraticCurveTo(p[i-2],p[i-1],(p[i-2]+p[i])/2,(p[i-1]+p[i+1])/2);
-  cx.lineTo(p[n-2]+(n===2?.1:0),p[n-1]);cx.stroke();
+var msgT=0;
+function msg(t,ms){clearTimeout(msgT);$('msg').textContent=t||'';$('msg').hidden=!t;if(t&&ms)msgT=setTimeout(function(){msg('')},ms)}
+
+// ---- hesab ----
+var auth,db;
+function start(){
+  if(!ders||!srv){view('v-login');$('v-login').innerHTML='<h1>Link tam deyil</h1><p style="margin:0">Müəllimdən dərsin linkini yenidən istə.</p>';return}
+  if(!LK||!fb){load('Səhifə tam yüklənmədi. İnterneti yoxla və səhifəni yenilə.');return}
+  fb.initializeApp({apiKey:'AIzaSyDk9JWyY8V3T_GRIP32WOF59qKgztHPE9M',authDomain:'ttmsayt.firebaseapp.com',projectId:'ttmsayt',appId:'1:202196664531:web:4a45b96c5fb655b47bd426'});
+  try{fb.appCheck().activate(new fb.appCheck.ReCaptchaEnterpriseProvider('6LfOddEtAAAAAKZt7Drh801FzKxcRbk558fepwcI'),true)}catch(e){console.warn(e)}
+  auth=fb.auth();db=fb.firestore();
+  auth.onAuthStateChanged(function(u){
+    if(inside)return;
+    if(!u){me=null;view('v-login');return}
+    load('Məlumatların yüklənir…');
+    profile(u.uid).then(function(m){
+      me=m;$('mname').textContent=m.name;$('mgrp').textContent=m.group||'';avatar($('mav'),m.name,m.id,m.photo);$('jerr').textContent='';view('v-lobby');
+    }).catch(function(e){
+      console.error(e);load('Məlumatların açılmadı. İnterneti yoxla və səhifəni yenilə.');
+    });
+  });
 }
-function draw(){
-  dirty=false;
-  cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.setTransform(k,0,0,k,0,0);
-  cx.lineCap=cx.lineJoin='round';
-  strokes.forEach(line);
+function get(c,id){return db.collection(c).doc(id).get().then(function(d){return d.exists?d.data():null})}
+function soft(p){return p.catch(function(e){console.warn(e);return null})}
+async function profile(uid){
+  var r=await Promise.all([soft(get('students',uid)),soft(get('users',uid)),soft(get('studentPhotos',uid))]);
+  var s=r[0],u=r[1];
+  if(!s&&!u)throw new Error('profil yoxdur');
+  var g=s&&s.groupId?await soft(get('groups',s.groupId)):null;
+  return {id:uid,name:String((s&&s.fullName)||u&&u.fullName||'Şagird').slice(0,60),group:g?String(g.name||''):'',photo:await small(r[2]&&r[2].photo)};
 }
-function paint(){if(!dirty){dirty=true;requestAnimationFrame(draw)}}
-function apply(m){
-  if(m.t==='page'){strokes.clear();synced=true;clearInterval(asker);$('wait').hidden=true;paint()}
-  else if(!synced)return;
-  else if(m.t==='view'){view=m.v;show()}
-  else if(m.t==='s'){
-    var s=strokes.get(m.id);
-    if(m.o===0){s={c:/^#[0-9a-f]{6}$/.test(m.c)?m.c:'#000000',w:+m.w||4,p:[]};strokes.set(m.id,s)}
-    if(!s||s.p.length!==m.o*2){ask();return} // arada mesaj itib: tam səhifəni yenidən istə
-    for(var i=0;i<m.pts.length;i++)s.p.push(+m.pts[i]);
-    paint();
-  }
-  else if(m.t==='x'){m.ids.forEach(function(i){strokes.delete(i)});paint()}
+// şəkil müəllimin tətbiqinə mesajla gedir: kiçik olmalıdır
+function small(src){
+  return new Promise(function(ok){
+    if(!src||!/^(data:image\/|https:)/.test(src))return ok('');
+    var i=new Image(),t=setTimeout(function(){ok('')},5000);
+    i.crossOrigin='anonymous';
+    i.onerror=function(){clearTimeout(t);ok('')};
+    i.onload=function(){
+      clearTimeout(t);
+      try{
+        var c=document.createElement('canvas'),n=160,k=Math.max(n/i.width,n/i.height),w=i.width*k,h=i.height*k;
+        c.width=c.height=n;c.getContext('2d').drawImage(i,(n-w)/2,(n-h)/2,w,h);
+        var d=c.toDataURL('image/jpeg',.7);if(d.length>12000)d=c.toDataURL('image/jpeg',.4);
+        ok(d.length>12000?'':d);
+      }catch(e){ok('')}
+    };
+    i.src=src;
+  });
 }
-// müəllim başqa tətbiqdədirsə, onun ekranını göstər
-var view='lovhe',vt=null;
-function show(){
-  var on=!!(vt&&view==='ekran');
-  $('scr').hidden=!on;
-  if(on)$('scr').play().catch(function(){});
-  seen();
+$('lf').addEventListener('submit',function(e){
+  e.preventDefault();
+  var b=$('lb');b.disabled=true;$('lerr').textContent='';
+  auth.signInWithEmailAndPassword($('u').value.trim().toLowerCase()+'@ttm.internal',$('p').value).then(function(){$('p').value=''},function(x){
+    var c=x&&x.code||'';
+    $('lerr').textContent=/credential|password|user-not-found|invalid-email/.test(c)?'İstifadəçi adı və ya şifrə yanlışdır.':/too-many/.test(c)?'Çox cəhd etdin. Bir neçə dəqiqə gözlə.':'Daxil olmaq alınmadı. İnterneti yoxla.';
+  }).then(function(){b.disabled=false});
+});
+$('other').addEventListener('click',function(){stopTest();auth.signOut()});
+
+// ---- mikrofon yoxlaması ----
+var ts=null,tctx=null,traf=0;
+function stopTest(){
+  cancelAnimationFrame(traf);if(ts)ts.getTracks().forEach(function(t){t.stop()});if(tctx)tctx.close().catch(function(){});
+  ts=tctx=null;$('tst').hidden=true;$('test').textContent='Mikrofonu yoxla';
 }
-// müəllim bilsin ki, ekran bizdə həqiqətən oynayır
-var told='lovhe';
-function seen(){
-  var v=$('scr'),now=!v.hidden&&v.videoWidth>0&&!v.paused?'ekran':'lovhe';
-  if(now===told||!room||room.state!=='connected')return;
-  told=now;
-  room.localParticipant.publishData(new TextEncoder().encode('{"t":"gorur","v":"'+now+'"}'),
-    {reliable:true,topic:TOPIC,destinationIdentities:[TEACHER]}).catch(function(){told=''});
-}
-['playing','resize','pause'].forEach(function(e){$('scr').addEventListener(e,seen)});
-setInterval(seen,2000);
-function video(t){
-  if(vt)vt.detach($('scr'));
-  vt=t;if(t)t.attach($('scr'));show();
-}
-function ask(){
-  synced=false;clearInterval(asker);
-  var f=function(){
-    if(!room||room.state!=='connected'||!room.remoteParticipants.has(TEACHER))return;
-    room.localParticipant.publishData(new TextEncoder().encode('{"t":"salam"}'),
-      {reliable:true,topic:TOPIC,destinationIdentities:[TEACHER]}).catch(function(){});
-  };
-  f();asker=setInterval(f,2000);
-}
+$('test').addEventListener('click',async function(){
+  if(ts)return stopTest();
+  $('tst').hidden=false;$('tstt').textContent='Bir söz de. Zolaq tərpənirsə, mikrofon işləyir.';
+  try{
+    ts=await navigator.mediaDevices.getUserMedia({audio:true});
+    tctx=new (window.AudioContext||window.webkitAudioContext)();
+    var a=tctx.createAnalyser(),b=new Uint8Array(a.fftSize=1024);tctx.createMediaStreamSource(ts).connect(a);
+    $('test').textContent='Yoxlamanı bitir';
+    (function f(){if(!tctx)return;a.getByteTimeDomainData(b);var m=0;for(var i=0;i<b.length;i++)m=Math.max(m,Math.abs(b[i]-128));$('lv').style.width=Math.min(100,m*2)+'%';traf=requestAnimationFrame(f)})();
+  }catch(e){$('tstt').textContent='Mikrofona icazə verilməyib. Brauzerin ayarlarında bu sayta icazə ver.'}
+});
 
 // ---- zəng ----
-function status(){
+function send(o){
+  if(!room||room.state!=='connected')return Promise.reject();
+  return room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(o)),{reliable:true,topic:TOPIC,destinationIdentities:[TEACHER]});
+}
+function hasT(){return !!(room&&room.remoteParticipants.has(TEACHER))}
+// Müəllim cavab verənə qədər özünü tanıt
+function hello(){
+  clearInterval(helloT);told='';
+  var n=0,f=function(){
+    if(!hasT())return;
+    send({t:'men',ad:me.name,qrup:me.group,foto:me.photo.split(',')[1]||''}).catch(function(){});
+    if(hand)send({t:'el',v:1}).catch(function(){});
+    if(++n>20)clearInterval(helloT);
+  };
+  f();helloT=setInterval(f,2000);
+}
+function phase(){
+  if(!inside)return;
+  if(!admitted){
+    $('wt').textContent=hasT()?'Müəllim səni qəbul etməlidir':'Müəllim hələ qoşulmayıb';
+    $('wp').textContent=hasT()?'Bir az gözlə, səhifəni bağlama.':'Dərs başlayanda özün avtomatik qoşulacaqsan. Səhifəni bağlama.';
+    view('v-wait');return;
+  }
+  view('room');
+  if(!room||room.state!=='connected')msg('İnternet zəifdir, yenidən qoşulur…');
+  else if(!hasT())msg('Müəllimin interneti qırıldı. Gözlə, özü qayıdacaq.');
+  else if(/yenidən|qırıldı/.test($('msg').textContent))msg('');
+  draw();
+}
+var K={off:'<svg viewBox="0 0 24 24"><use href="#i-off"/></svg>',on:'<svg viewBox="0 0 24 24"><use href="#i-mic"/></svg>'};
+function draw(){
   if(!room)return;
-  var t=room.remoteParticipants.has(TEACHER);
-  $('st').textContent=room.state!=='connected'?'İnternet zəifdir, yenidən qoşulur…':t?'Dərs gedir':'Müəllim hələ qoşulmayıb';
-  if(!t){$('wait').hidden=false}else if(synced){$('wait').hidden=true}
+  var on=room.localParticipant.isMicrophoneEnabled;
+  $('mic').className=on?'red':'blue';$('mic').innerHTML=(on?K.on:K.off)+'<span>'+(on?'Mikrofonu bağla':'Mikrofonu aç')+'</span>';
+  $('hand').className=hand?'amber':'';$('hand').lastElementChild.textContent=hand?'Əlini endir':'Əl qaldır';
+  $('ttl').textContent=title;
+  var show=!!vt;$('scr').hidden=!show;$('full').hidden=!show;$('grid').hidden=show;
+  if(show){$('scr').play().catch(function(){});seen();return}
+  seen();
+  var list=[];
+  room.remoteParticipants.forEach(function(p){if(p.identity===TEACHER)list.unshift(p);else if(others.indexOf(p.identity)>=0)list.push(p)});
+  list.splice(hasT()?1:0,0,room.localParticipant);
+  var g=$('grid'),old={};
+  [].forEach.call(g.children,function(c){old[c.dataset.id]=c});
+  list.forEach(function(p,i){
+    var self=p===room.localParticipant,id=self?me.id:p.identity,c=old[id],nm=self?me.name+' (sən)':p.name||'Şagird';
+    if(!c){c=document.createElement('div');c.dataset.id=id;c.innerHTML='<div class="av"></div><div class="n"><i style="display:flex"></i><span></span></div>'}
+    delete old[id];
+    avatar(c.firstChild,self?me.name:nm,id,self?me.photo:'');
+    c.querySelector('span').textContent=nm;
+    var m=p.isMicrophoneEnabled;c.className='t'+(m?' on':'')+(p.isSpeaking&&m?' sp':'');c.querySelector('i').innerHTML=m?K.on:K.off;
+    if(g.children[i]!==c)g.insertBefore(c,g.children[i]||null);
+  });
+  Object.keys(old).forEach(function(k){old[k].remove()});
 }
-function micUi(){
-  var on=room&&room.localParticipant.isMicrophoneEnabled;
-  $('mic').textContent=on?'Mikrofonu bağla':'Mikrofonu aç';
-  $('mic').className=on?'red':'primary';
+// müəllim bilsin ki, ekran bizdə həqiqətən oynayır
+function seen(){
+  if(!admitted||!hasT())return;
+  var v=$('scr'),now=vt&&v.videoWidth>0&&!v.paused?'ekran':'yox';
+  if(now===told)return;
+  told=now;send({t:'gorur',v:now}).catch(function(){told=''});
 }
-function fail(t){$('err').textContent=t;$('go').disabled=false;$('go').textContent='Dərsə qoşul'}
-async function keepOn(){try{if(navigator.wakeLock&&!document.hidden)wake=await navigator.wakeLock.request('screen')}catch(e){}}
-function back(t){
-  clearInterval(asker);room=null;synced=false;strokes.clear();video(null);view='lovhe';told='lovhe';
-  document.querySelectorAll('audio').forEach(function(a){a.remove()});
-  if(wake){wake.release().catch(function(){});wake=null}
-  $('room').hidden=true;$('join').hidden=false;fail(t);
+['playing','resize','pause'].forEach(function(e){$('scr').addEventListener(e,seen)});
+setInterval(function(){if(room){seen();if($('msg').hidden===false)phase()}},2000);
+function video(t){if(vt)vt.detach($('scr'));vt=t;if(t)t.attach($('scr'));phase()}
+
+function onMsg(m){
+  if(m.t==='gozle'){clearInterval(helloT);admitted=false;if(room)room.localParticipant.setMicrophoneEnabled(false).catch(function(){});phase()}
+  else if(m.t==='qebul'){clearInterval(helloT);admitted=true;told='';phase()}
+  else if(m.t==='hal'){title=String(m.ders||'');others=Array.isArray(m['var'])?m['var']:[];if(admitted)draw()}
+  else if(m.t==='sus'){if(room&&room.localParticipant.isMicrophoneEnabled)room.localParticipant.setMicrophoneEnabled(false).then(function(){draw();msg('Müəllim mikrofonunu bağladı',3000)})}
+  else if(m.t==='elendir'){hand=false;draw()}
+  else if(m.t==='cix'){quit('Müəllim səni dərsdən çıxardı.')}
 }
-async function join(name){
-  var res=await fetch('https://cloud-api.livekit.io/api/v2/sandbox/connection-details',{
-    method:'POST',headers:{'Content-Type':'application/json','X-Sandbox-ID':srv},
-    body:JSON.stringify({room_name:ders,participant_name:name,participant_identity:'s-'+crypto.getRandomValues(new Uint32Array(2)).join('-')})});
+async function connect(){
+  var ac=new AbortController(),to=setTimeout(function(){ac.abort()},12000),res;
+  try{
+    res=await fetch('https://cloud-api.livekit.io/api/v2/sandbox/connection-details',{
+      method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','X-Sandbox-ID':srv},
+      body:JSON.stringify({room_name:ders,participant_name:me.name,participant_identity:me.id})});
+  }finally{clearTimeout(to)}
   if(!res.ok)throw new Error('server '+res.status);
-  var c=await res.json(),E=LK.RoomEvent,r=new LK.Room();
-  r.on(E.TrackSubscribed,function(t,_,p){if(t.kind==='audio')document.body.appendChild(t.attach());else if(p&&p.identity===TEACHER)video(t)})
-   .on(E.TrackUnsubscribed,function(t){if(t===vt)video(null);else if(t.kind==='audio')t.detach().forEach(function(a){a.remove()})})
-   .on(E.DataReceived,function(d,p,_,topic){
-     if(topic!==TOPIC||!p||p.identity!==TEACHER)return;
-     try{apply(JSON.parse(new TextDecoder().decode(d)))}catch(e){console.warn(e)}
-   })
-   .on(E.ParticipantConnected,function(p){if(p.identity===TEACHER)ask();status()})
-   .on(E.ParticipantDisconnected,status)
-   .on(E.Reconnecting,status)
-   .on(E.Reconnected,function(){told='';ask();status()})
-   .on(E.LocalTrackPublished,micUi).on(E.TrackMuted,micUi).on(E.TrackUnmuted,micUi)
-   .on(E.Disconnected,function(){if(room===r)back(left?'Dərsdən çıxdın.':'Zəng kəsildi. Yenidən qoşul.')});
-  await r.connect(c.server_url||c.serverUrl,c.participant_token||c.participantToken);
+  var c=await res.json(),E=LK.RoomEvent,r=new LK.Room({audioCaptureDefaults:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  var mine=function(f){return function(){if(room===r)f.apply(null,arguments)}};
   room=r;
+  r.on(E.TrackSubscribed,mine(function(t,_,p){
+     if(t.kind==='audio')document.body.appendChild(t.attach());else if(p&&p.identity===TEACHER)video(t);
+   }))
+   .on(E.TrackUnsubscribed,mine(function(t){if(t===vt)video(null);else if(t.kind==='audio')t.detach().forEach(function(a){a.remove()})}))
+   .on(E.DataReceived,mine(function(d,p,_,topic){
+     if(topic!==TOPIC||!p||p.identity!==TEACHER)return;
+     try{onMsg(JSON.parse(new TextDecoder().decode(d)))}catch(e){console.warn(e)}
+   }))
+   .on(E.ParticipantConnected,mine(function(p){if(p.identity===TEACHER)hello();phase()}))
+   .on(E.ParticipantDisconnected,mine(phase))
+   .on(E.Reconnecting,mine(phase))
+   .on(E.Reconnected,mine(function(){hello();phase()}))
+   .on(E.AudioPlaybackStatusChanged,mine(function(){$('sound').hidden=r.canPlaybackAudio}))
+   .on(E.Disconnected,mine(function(why){
+     clean();
+     if(left)return;
+     if(LK.DisconnectReason&&why===LK.DisconnectReason.DUPLICATE_IDENTITY)return quit('Dərsə başqa cihazdan və ya pəncərədən qoşuldun.');
+     again();
+   }));
+  ['ActiveSpeakersChanged','TrackMuted','TrackUnmuted','TrackPublished','TrackUnpublished','LocalTrackPublished','LocalTrackUnpublished'].forEach(function(k){if(E[k])r.on(E[k],mine(function(){if(admitted)draw()}))});
+  try{await r.connect(c.server_url||c.serverUrl,c.participant_token||c.participantToken)}
+  catch(e){if(room===r)clean();throw e}
+  if(left){r.disconnect();return}
+  retry=0;hello();phase();
 }
-$('join').addEventListener('submit',async function(e){
-  e.preventDefault();
-  var name=$('name').value.trim();if(!name)return;
-  if(!ders||!srv)return fail('Link tam deyil. Müəllimdən linki yenidən istə.');
-  if(!LK)return fail('Səhifə tam yüklənmədi. İnterneti yoxla və səhifəni yenilə.');
-  $('err').textContent='';$('go').disabled=true;$('go').textContent='Qoşulur…';left=false;
-  try{localStorage.setItem('ttm-ad',name)}catch(x){}
-  try{await join(name)}catch(x){console.error(x);return fail('Qoşulmaq alınmadı. İnterneti yoxla və bir də cəhd et.')}
-  $('join').hidden=true;$('room').hidden=false;fail('');
-  room.startAudio().catch(function(){});
-  size();ask();status();micUi();keepOn();
+function clean(){
+  clearInterval(helloT);
+  if(vt){vt.detach($('scr'));vt=null}
+  document.querySelectorAll('audio').forEach(function(a){a.remove()});
+  room=null;
+}
+// Əlaqə tam qırılıb: şagird heç nə basmadan özü qayıtsın
+function again(){
+  phase();
+  var ms=Math.min(8000,1000*Math.pow(2,retry++));
+  setTimeout(function(){
+    if(left||room||busy)return;
+    busy=true;connect().catch(function(e){console.warn(e);busy=false;if(!left)again()}).then(function(){busy=false});
+  },ms);
+}
+window.addEventListener('online',function(){if(inside&&!room&&!busy){retry=0;again()}});
+function quit(t){
+  left=true;inside=false;admitted=false;hand=false;others=[];title='';$('ttl').textContent='';msg('');
+  var r=room;clean();if(r)r.disconnect();
+  if(document.fullscreenElement)document.exitFullscreen().catch(function(){});
+  if(wake){wake.release().catch(function(){});wake=null}
+  $('jerr').textContent=t||'';$('join').disabled=false;view('v-lobby');
+}
+async function keepOn(){try{if(navigator.wakeLock&&!document.hidden)wake=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(inside)keepOn()});
+
+$('join').addEventListener('click',async function(){
+  stopTest();$('join').disabled=true;$('jerr').textContent='';left=false;inside=true;admitted=false;retry=0;
+  load('Dərsə qoşulur…');
+  try{await connect();if(room)room.startAudio().catch(function(){});keepOn()}
+  catch(e){console.error(e);quit('Qoşulmaq alınmadı. İnterneti yoxla və bir də cəhd et.')}
 });
 $('mic').addEventListener('click',async function(){
-  var r=room;if(!r)return;
+  var r=room;if(!r||r.state!=='connected')return;
   this.disabled=true;
-  try{await r.localParticipant.setMicrophoneEnabled(!r.localParticipant.isMicrophoneEnabled);status()}
-  catch(e){$('st').textContent='Mikrofona icazə verilmədi. Brauzerin ayarlarında icazə ver.'}
-  this.disabled=false;micUi();
+  try{await r.localParticipant.setMicrophoneEnabled(!r.localParticipant.isMicrophoneEnabled)}
+  catch(e){msg('Mikrofona icazə verilməyib. Brauzerin ayarlarında bu sayta icazə ver.',6000)}
+  this.disabled=false;draw();
 });
-$('leave').addEventListener('click',function(){left=true;if(room)room.disconnect()});
-document.addEventListener('visibilitychange',function(){if(room)keepOn()});
-new ResizeObserver(size).observe($('stage'));
-try{$('name').value=localStorage.getItem('ttm-ad')||''}catch(e){}
-if(!ders||!srv)$('err').textContent='Link tam deyil. Müəllimdən linki yenidən istə.';
+$('hand').addEventListener('click',function(){hand=!hand;send({t:'el',v:hand?1:0}).catch(function(){});draw()});
+$('sound').addEventListener('click',function(){if(room)room.startAudio().then(function(){$('sound').hidden=true})});
+$('leave').addEventListener('click',function(){if(confirm('Dərsdən çıxırsan?'))quit('Dərsdən çıxdın.')});
+$('wleave').addEventListener('click',function(){quit('')});
+$('full').addEventListener('click',function(){
+  var s=$('stage'),v=$('scr');
+  if(document.fullscreenElement){document.exitFullscreen();return}
+  if(s.requestFullscreen)s.requestFullscreen().then(function(){if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}).catch(function(){});
+  else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen(); // iPhone
+});
+start();
 })();
 </script>
 </body>
