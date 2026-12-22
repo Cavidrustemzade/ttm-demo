@@ -24,6 +24,7 @@ input{width:100%;min-height:48px;border:1px solid #94a3b8;border-radius:12px;pad
 #room{flex:1;display:flex;flex-direction:column;min-height:0}
 #stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
 canvas{background:#fff;display:block}
+#scr{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0f172a}
 #wait{position:absolute;left:12px;right:12px;text-align:center;color:#475569;pointer-events:none}
 #bar{background:#fff;display:flex;gap:10px;align-items:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
 #st{flex:1;min-width:0;color:#475569;font-size:14px}
@@ -39,7 +40,7 @@ canvas{background:#fff;display:block}
   <div id="err" role="alert"></div>
 </form>
 <div id="room" hidden>
-  <div id="stage"><canvas id="cv" aria-label="Müəllimin lövhəsi"></canvas><div id="wait">Müəllim gözlənilir…</div></div>
+  <div id="stage"><canvas id="cv" aria-label="Müəllimin lövhəsi"></canvas><video id="scr" autoplay playsinline muted hidden aria-label="Müəllimin ekranı"></video><div id="wait">Müəllim gözlənilir…</div></div>
   <div id="bar">
     <button id="mic">Mikrofonu aç</button>
     <div id="st" role="status"></div>
@@ -81,6 +82,7 @@ function paint(){if(!dirty){dirty=true;requestAnimationFrame(draw)}}
 function apply(m){
   if(m.t==='page'){strokes.clear();synced=true;clearInterval(asker);$('wait').hidden=true;paint()}
   else if(!synced)return;
+  else if(m.t==='view'){view=m.v;show()}
   else if(m.t==='s'){
     var s=strokes.get(m.id);
     if(m.o===0){s={c:/^#[0-9a-f]{6}$/.test(m.c)?m.c:'#000000',w:+m.w||4,p:[]};strokes.set(m.id,s)}
@@ -89,6 +91,13 @@ function apply(m){
     paint();
   }
   else if(m.t==='x'){m.ids.forEach(function(i){strokes.delete(i)});paint()}
+}
+// müəllim başqa tətbiqdədirsə, onun ekranını göstər
+var view='lovhe',vt=null;
+function show(){$('scr').hidden=!(vt&&view==='ekran')}
+function video(t){
+  if(vt)vt.detach($('scr'));
+  vt=t;if(t)t.attach($('scr'));show();
 }
 function ask(){
   synced=false;clearInterval(asker);
@@ -115,7 +124,7 @@ function micUi(){
 function fail(t){$('err').textContent=t;$('go').disabled=false;$('go').textContent='Dərsə qoşul'}
 async function keepOn(){try{if(navigator.wakeLock&&!document.hidden)wake=await navigator.wakeLock.request('screen')}catch(e){}}
 function back(t){
-  clearInterval(asker);room=null;synced=false;strokes.clear();
+  clearInterval(asker);room=null;synced=false;strokes.clear();video(null);view='lovhe';
   document.querySelectorAll('audio').forEach(function(a){a.remove()});
   if(wake){wake.release().catch(function(){});wake=null}
   $('room').hidden=true;$('join').hidden=false;fail(t);
@@ -126,8 +135,8 @@ async function join(name){
     body:JSON.stringify({room_name:ders,participant_name:name,participant_identity:'s-'+crypto.getRandomValues(new Uint32Array(2)).join('-')})});
   if(!res.ok)throw new Error('server '+res.status);
   var c=await res.json(),E=LK.RoomEvent,r=new LK.Room();
-  r.on(E.TrackSubscribed,function(t){if(t.kind==='audio')document.body.appendChild(t.attach())})
-   .on(E.TrackUnsubscribed,function(t){t.detach().forEach(function(a){a.remove()})})
+  r.on(E.TrackSubscribed,function(t,_,p){if(t.kind==='audio')document.body.appendChild(t.attach());else if(p&&p.identity===TEACHER)video(t)})
+   .on(E.TrackUnsubscribed,function(t){if(t===vt)video(null);else if(t.kind==='audio')t.detach().forEach(function(a){a.remove()})})
    .on(E.DataReceived,function(d,p,_,topic){
      if(topic!==TOPIC||!p||p.identity!==TEACHER)return;
      try{apply(JSON.parse(new TextDecoder().decode(d)))}catch(e){console.warn(e)}
