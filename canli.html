@@ -94,7 +94,23 @@ function apply(m){
 }
 // müəllim başqa tətbiqdədirsə, onun ekranını göstər
 var view='lovhe',vt=null;
-function show(){$('scr').hidden=!(vt&&view==='ekran')}
+function show(){
+  var on=!!(vt&&view==='ekran');
+  $('scr').hidden=!on;
+  if(on)$('scr').play().catch(function(){});
+  seen();
+}
+// müəllim bilsin ki, ekran bizdə həqiqətən oynayır
+var told='lovhe';
+function seen(){
+  var v=$('scr'),now=!v.hidden&&v.videoWidth>0&&!v.paused?'ekran':'lovhe';
+  if(now===told||!room||room.state!=='connected')return;
+  told=now;
+  room.localParticipant.publishData(new TextEncoder().encode('{"t":"gorur","v":"'+now+'"}'),
+    {reliable:true,topic:TOPIC,destinationIdentities:[TEACHER]}).catch(function(){told=''});
+}
+['playing','resize','pause'].forEach(function(e){$('scr').addEventListener(e,seen)});
+setInterval(seen,2000);
 function video(t){
   if(vt)vt.detach($('scr'));
   vt=t;if(t)t.attach($('scr'));show();
@@ -124,7 +140,7 @@ function micUi(){
 function fail(t){$('err').textContent=t;$('go').disabled=false;$('go').textContent='Dərsə qoşul'}
 async function keepOn(){try{if(navigator.wakeLock&&!document.hidden)wake=await navigator.wakeLock.request('screen')}catch(e){}}
 function back(t){
-  clearInterval(asker);room=null;synced=false;strokes.clear();video(null);view='lovhe';
+  clearInterval(asker);room=null;synced=false;strokes.clear();video(null);view='lovhe';told='lovhe';
   document.querySelectorAll('audio').forEach(function(a){a.remove()});
   if(wake){wake.release().catch(function(){});wake=null}
   $('room').hidden=true;$('join').hidden=false;fail(t);
@@ -144,7 +160,7 @@ async function join(name){
    .on(E.ParticipantConnected,function(p){if(p.identity===TEACHER)ask();status()})
    .on(E.ParticipantDisconnected,status)
    .on(E.Reconnecting,status)
-   .on(E.Reconnected,function(){ask();status()})
+   .on(E.Reconnected,function(){told='';ask();status()})
    .on(E.LocalTrackPublished,micUi).on(E.TrackMuted,micUi).on(E.TrackUnmuted,micUi)
    .on(E.Disconnected,function(){if(room===r)back(left?'Dərsdən çıxdın.':'Zəng kəsildi. Yenidən qoşul.')});
   await r.connect(c.server_url||c.serverUrl,c.participant_token||c.participantToken);
