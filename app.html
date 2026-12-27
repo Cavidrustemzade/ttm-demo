@@ -1917,8 +1917,8 @@ function ttmConfirm(msg){return new Promise(function(res){var m=document.createE
           <input type="hidden" id="exam-cover-subject" value="" /><input type="hidden" id="exam-cover-id" value="" />
           <div class="ec-subj" id="exam-cover-subjects"></div>
           <div class="ec-pvw"><div id="exam-cover-preview"></div></div>
-          <button type="button" class="ec-altbtn" id="exam-cover-altbtn">Başqa şablon seç</button>
-          <div class="ec-alts" id="exam-cover-alts" hidden></div>
+          <div class="ec-strip" id="exam-cover-strip"></div>
+          <div class="ec-btns"><button type="button" class="ec-altbtn" id="exam-cover-altbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="4" width="8" height="7" rx="2"/><rect x="3" y="13" width="8" height="7" rx="2"/><rect x="13" y="13" width="8" height="7" rx="2"/></svg>Bütün şablonlar</button><button type="button" class="p" id="exam-cover-edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>Yazı və dizayn</button></div>
         </div>
         <div class="field" style="margin-bottom:12px;">
           <label>Qruplar (birdən çox seçə bilərsiniz)</label>
@@ -8308,6 +8308,28 @@ function v2Avatar(p, name) {
   const ini = String(name || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase();
   return `<div class="v2-av v2-av-i">${esc(ini)}</div>`;
 }
+/* ===== Mövzu sırası: rəsmi buraxılış proqramı (Riyaziyyat, 11 illik) üzrə ===== */
+(function () {
+  // [bölmə, mövzu, tanıma qaydası (v2Norm-dan keçmiş ad)] — sıra proqramdakı kimidir
+  const R = [
+    ["Ədədlər", "Natural ədədlər", /^natural/], ["Ədədlər", "Adi və onluq kəsrlər", /onluq kesr|^kesrler|^adi kesr/], ["Ədədlər", "Həqiqi ədədlər", /heqiqi eded|rasional eded|tam ededler/], ["Ədədlər", "Kompleks ədədlər", /kompleks/], ["Ədədlər", "Faiz. Nisbət. Tənasüb", /faiz|nisbet|tenasub/],
+    ["Cəbri ifadələr", "Tam cəbri ifadələr", /tam cebri|birhedli/], ["Cəbri ifadələr", "Çoxhədlilər", /coxhedli|vuruqlara ayrilma|muxteser vurma/], ["Cəbri ifadələr", "Rasional ifadələr", /rasional (ifade|kesr)/], ["Cəbri ifadələr", "Kvadrat köklər", /kvadrat kok|dereceden kok|irrasional ifade|ustlu quvvet/],
+    ["Çoxluqlar və ehtimal", "Çoxluqlar", /coxluq/], ["Çoxluqlar və ehtimal", "Birləşmələr nəzəriyyəsi", /birlesme|kombinator/], ["Çoxluqlar və ehtimal", "Ehtimal və statistika", /ehtimal|statistika/],
+    ["Tənlik və bərabərsizliklər", "Birməchullu tənliklər", /bir ?mechullu|birdeyisenli tenlik|^kvadrat tenlik|^xetti tenlik/], ["Tənlik və bərabərsizliklər", "Tənlik qurma ilə məsələ həlli", /mesele|tenlik qurma/], ["Tənlik və bərabərsizliklər", "Tənliklər sistemi", /tenlikler sistem/], ["Tənlik və bərabərsizliklər", "Bərabərsizliklər", /^beraber|^kvadrat beraber/],
+    ["Silsilə və funksiyalar", "Ədədi ardıcıllıqlar. Silsilələr", /ardicilliq|silsile/], ["Silsilə və funksiyalar", "Funksiyalar", /^funksiya(lar)?( ve qrafik.*)?$/], ["Silsilə və funksiyalar", "Triqonometrik funksiyalar", /triq.*(funk|ifade|cevirme)|triqonometriya/], ["Silsilə və funksiyalar", "Triqonometrik tənliklər", /triq.*tenlik/], ["Silsilə və funksiyalar", "Triqonometrik bərabərsizliklər", /triq.*beraber/],
+    ["Silsilə və funksiyalar", "Üstlü və loqarifmik funksiyalar", /(ustlu|loq|loqarifm).*(funk|ifade)/], ["Silsilə və funksiyalar", "Üstlü və loqarifmik tənliklər", /(ustlu|loqarifm).*tenlik/], ["Silsilə və funksiyalar", "Üstlü və loqarifmik bərabərsizliklər", /(ustlu|loqarifm).*beraber/],
+    ["Limit, törəmə, inteqral", "Funksiyanın limiti", /limit/], ["Limit, törəmə, inteqral", "Funksiyanın törəməsi", /toreme/], ["Limit, törəmə, inteqral", "İbtidai funksiya. İnteqral", /inteqral|ibtidai/],
+    ["Planimetriya", "Həndəsənin əsas anlayışları", /hendesenin esas|sade hendesi|ilk anlayis/], ["Planimetriya", "Çevrə. Dairə", /cevre|daire/], ["Planimetriya", "Üçbucaqlar", /ucbucaq/], ["Planimetriya", "Dördbucaqlılar", /dordbucaq/], ["Planimetriya", "Çoxbucaqlılar", /coxbucaq/], ["Planimetriya", "Fiqurların sahəsi", /sahe/],
+    ["Koordinat, hərəkət, vektorlar", "Koordinatlar üsulu", /koordinat/], ["Koordinat, hərəkət, vektorlar", "Hərəkət. Oxşarlıq. Simmetriya", /hereket|oxsarliq|simmetriya/], ["Koordinat, hərəkət, vektorlar", "Vektorlar", /vektor/],
+    ["Stereometriya", "Fəzada düz xətlər və müstəvilər", /fezada|stereometriya/], ["Stereometriya", "Çoxüzlülər", /coxuzlu|prizma|piramida/], ["Stereometriya", "Fırlanma cisimləri", /firlanma|silindr|konus|kure/]
+  ];
+  const EX = {}, C = {}; R.forEach((r, i) => { EX[v2Norm(r[1])] = i; });
+  const TRY = R.map((r, i) => i).sort((a, b) => /triq|ustlu/.test(R[b][2].source) - /triq|ustlu/.test(R[a][2].source)); // «Triqonometrik tənliklər» adi tənlikdən əvvəl yoxlansın
+  function idx(t) { const n = v2Norm(t); if (n in C) return C[n]; let i = n in EX ? EX[n] : -1; if (i < 0) { const k = TRY.find(k => R[k][2].test(n)); i = k === undefined ? 999 : k + .5; } return (C[n] = i); }
+  const math = s => !s || /riyaz/.test(v2Norm(s));
+  window.ttmTopicCmp = (a, b, s) => (math(s) ? idx(a) - idx(b) : 0) || String(a).localeCompare(String(b), "az");
+  window.ttmTopicSec = (t, s) => { if (!math(s)) return ""; const i = idx(t); return i === 999 ? "Digər mövzular" : R[Math.floor(i)][0]; };
+})();
 const v2Ts = x => (x && x.createdAt && x.createdAt.toMillis ? x.createdAt.toMillis() : 0);
 
 // ---------- paneli / naviqasiya ----------
@@ -12840,6 +12862,7 @@ function homeExtra(){
       const c = aCur();
       if (c && c.id === "tab-exams" && c.mode === "create" && window.wzStep && wzStep() > 1) { wzGo(wzStep() - 1); return true; }
       if (c && c.id === "tab-groups" && vis($("daily-view-students")) && $("daily-back-btn")) { $("daily-back-btn").click(); return true; }
+      if (c && c.id === "tab-qbank" && window.qbBack && window.qbBack()) return true;
       if (c && c.id === "tab-students" && window.spBackInner && window.spBackInner()) return true;
     }
     const p = document.querySelector(`#view-${r === "a" ? "admin" : "student"} .tab-panel.active`);
@@ -13001,6 +13024,51 @@ function homeExtra(){
 .qb-acts span{font-size:22px}
 #qb-fd{flex-wrap:wrap}
 .pq-chip.qb-newf{background:#fff;border-style:dashed;color:var(--color-primary)}
+/* Sual bazası: 3D naviqasiya */
+#tab-qbank{--q-e:var(--ease-out,cubic-bezier(.23,1,.32,1))}
+.qb-h{display:flex;align-items:center;gap:12px;margin:2px 0 14px}
+.qb-h>button{width:46px;height:46px;flex:none;border:0;border-radius:15px;background:#fff;color:var(--color-primary);display:grid;place-items:center;box-shadow:0 1px 0 #fff inset,0 3px 0 #d5dfea,0 6px 14px rgba(11,60,93,.12)}
+.qb-h>button svg{width:22px;height:22px}
+.qb-h div{min-width:0;flex:1}
+.qb-h b{display:block;font-size:19px;line-height:1.2;color:var(--color-primary);overflow-wrap:anywhere}
+.qb-h small{display:block;font-size:13px;color:#5A6B7D;margin-top:2px}
+.qb-find{position:relative;margin-bottom:14px}
+.qb-find svg{position:absolute;left:14px;top:14px;width:20px;height:20px;color:#5A6B7D;pointer-events:none}
+.qb-find input{width:100%;height:48px;padding:0 14px 0 44px;border:1.5px solid #dde5ee;border-radius:15px;background:#fff;font:inherit;font-size:16px;color:var(--color-text);box-shadow:0 2px 6px rgba(11,60,93,.05) inset}
+.qb-lb{font-size:14px;font-weight:800;color:#43566b;margin:20px 2px 10px}.qb-lb:first-child{margin-top:0}
+.qb-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+.qb-3{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:148px;padding:14px;border:0;border-radius:22px;text-align:left;font-family:inherit;color:#fff;cursor:pointer;background:linear-gradient(155deg,var(--b),var(--a));box-shadow:0 1.5px 0 rgba(255,255,255,.35) inset,0 6px 0 var(--a),0 14px 22px rgba(11,40,80,.22);transition:transform .14s var(--q-e),box-shadow .14s var(--q-e)}
+.qb-3:active{transform:translateY(5px);box-shadow:0 1.5px 0 rgba(255,255,255,.35) inset,0 1px 0 var(--a),0 4px 8px rgba(11,40,80,.25);scale:1!important}
+.qb-3 .o{position:absolute;right:2px;top:-10px;width:112px;height:98px;object-fit:contain;filter:drop-shadow(0 8px 8px rgba(0,0,0,.25))}
+.qb-3 .f{position:absolute;right:14px;top:12px;width:48px;height:48px;border-radius:15px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:20px;font-weight:800}
+.qb-3 b{font-size:16.5px;line-height:1.2;text-shadow:0 1px 3px rgba(0,0,0,.3);overflow-wrap:anywhere}
+.qb-3 span{font-size:12.5px;margin-top:4px;opacity:.95}
+.qb-fo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.qb-fo button{display:flex;align-items:center;gap:10px;min-height:66px;padding:10px 11px;border:0;border-radius:17px;background:#fff;text-align:left;font-family:inherit;color:var(--color-text);cursor:pointer;box-shadow:0 1px 0 #fff inset,0 4px 0 #d9e2ec,0 9px 16px rgba(11,60,93,.1);transition:transform .14s var(--q-e),box-shadow .14s var(--q-e)}
+.qb-fo button:active,.qb-tp:active,.qb-h>button:active{transform:translateY(3px);box-shadow:0 1px 0 #d9e2ec,0 3px 6px rgba(11,60,93,.12);scale:1!important}
+.qb-fo i{flex:none;width:40px;height:33px;border-radius:4px 9px 9px 9px;position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 78%,#fff),var(--c));box-shadow:0 3px 0 color-mix(in srgb,var(--c) 68%,#000)}
+.qb-fo i::before{content:"";position:absolute;left:0;top:-5px;width:18px;height:8px;border-radius:5px 5px 0 0;background:color-mix(in srgb,var(--c) 85%,#000)}
+.qb-fo b{display:block;font-size:13.5px;line-height:1.25;overflow-wrap:anywhere}
+.qb-fo small{display:block;font-size:12px;color:#5A6B7D;margin-top:2px}
+.qb-fo .n{justify-content:center;background:transparent;box-shadow:0 0 0 1.5px #b9c8da inset;color:#1450C7;font-weight:800;font-size:14px}
+.qb-tp{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:9px 13px 9px 10px;margin-bottom:11px;border:0;border-radius:17px;background:#fff;text-align:left;font-family:inherit;color:var(--color-text);cursor:pointer;box-shadow:0 1px 0 #fff inset,0 3px 0 #d9e2ec,0 7px 14px rgba(11,60,93,.09);transition:transform .14s var(--q-e),box-shadow .14s var(--q-e)}
+.qb-tp .no{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:16px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;background:linear-gradient(155deg,var(--b),var(--a));box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 3px 0 color-mix(in srgb,var(--a) 75%,#000)}
+.qb-tp div{flex:1;min-width:0}
+.qb-tp b{display:block;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.qb-tp small{display:block;font-size:12.5px;color:#5A6B7D;margin-top:2px}
+.qb-yr{display:flex;gap:8px;overflow-x:auto;padding:1px 0 13px;scrollbar-width:none;overscroll-behavior-x:contain}.qb-yr::-webkit-scrollbar{display:none}
+.qb-yr button{flex:none;min-height:44px;padding:0 15px;border:0;border-radius:13px;background:#fff;box-shadow:0 0 0 1.5px #dde5ee inset;font:inherit;font-size:14px;font-weight:700;color:#33475b}
+.qb-yr button.on{background:var(--color-primary);box-shadow:none;color:#fff}
+.qb-pn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.qb-pn button{min-height:52px;padding:8px 12px;border:0;border-radius:15px;background:#EAF1FE;color:#1450C7;font:inherit;font-size:13px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+#tab-qbank:not(.qv-t) #bq-frombank{display:none!important}
+#tab-qbank:not(.qv-r)>.v2-backrow,#tab-qbank:not(.qv-r) .pq-hero,#tab-qbank.qv-t .qb-acts{display:none}
+#tab-qbank .qb-row{border:0;box-shadow:0 2px 0 #dfe7f0,0 5px 12px rgba(11,60,93,.07)}
+@keyframes qbF{from{transform:translateX(18px)}}@keyframes qbB{from{transform:translateX(-18px)}}
+#qb-list.go-f{animation:qbF .2s var(--q-e)}#qb-list.go-b{animation:qbB .2s var(--q-e)}
+@media (min-width:700px){.qb-g{grid-template-columns:repeat(3,minmax(0,1fr))}.qb-fo{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1100px){.qb-g,.qb-fo{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){#qb-list.go-f,#qb-list.go-b{animation:none}}
 .qb-file{padding:12px}
 .qb-fic{width:40px;height:40px;border-radius:12px;background:#e0f2fe;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
 .qb-ftt{font-weight:800;font-size:14px;color:var(--color-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -13230,7 +13298,7 @@ function homeExtra(){
     msl = !!msl;
     PQ.view = "subj"; PQ.subj = s; PQ.cfg = null; PQ.msl = msl; setTitle(msl ? "Məsələlər" : s);
     const idx = await loadIdx(), st = await loadStats(), ic = icon(s);
-    const allT = Object.keys(idx).filter(t => subjOf(idx[t]) === s).sort((a, b) => a.localeCompare(b, "az"));
+    const allT = Object.keys(idx).filter(t => subjOf(idx[t]) === s).sort((a, b) => ttmTopicCmp(a, b, s));
     const mT = allT.filter(t => idx[t].sec === "meseleler");
     const topics = msl ? mT : allT.filter(t => idx[t].sec !== "meseleler");
     const mN = mT.reduce((n, t) => n + (idx[t].count || 0), 0);
@@ -13475,7 +13543,7 @@ function homeExtra(){
 (function () {
   const $ = id => document.getElementById(id);
   const L = "ABCDE";
-  const QB = { all: null, f: { t: "", y: "", s: "", d: "" } };
+  const QB = { all: null, f: { t: "", y: "", s: "", d: "", sb: "" }, pos: {} };
   const QB_F = { buraxilis: "Buraxılış sınaqları", blok: "Blok sınaqları", kuiz: "Kuizlər" };
   const QB_BASE = Object.keys(QB_F), QB_COL = ["#f59e0b", "#0ea5e9", "#8b5cf6", "#ec4899", "#14b8a6", "#f97316", "#84cc16"];
   QB.folders = {}; QB.fOk = false; // admin özü yaratdığı qovluqlar: qbankMeta/index.folders = { key: { name, color } }
@@ -13491,18 +13559,16 @@ function homeExtra(){
   tabs.appendChild(tb);
   const pn = document.createElement("div");
   pn.className = "tab-panel"; pn.id = "tab-qbank";
-  pn.innerHTML = `<div class="pq-hero"><h2>🗂️ Sual bazası</h2><p>Şagirdlərin «Təkrar sınaq» bölməsi buradakı suallardan istifadə edir.</p>
+  pn.innerHTML = `<div id="qb-nav"></div><div class="pq-hero"><h2>Sual bazası</h2><p>Şagirdlərin «Təkrar sınaq» bölməsi buradakı suallardan istifadə edir.</p>
       <div class="pq-hstats"><div><b id="qb-n">—</b><span>sual</span></div><div><b id="qb-t">—</b><span>mövzu</span></div><div><b id="qb-i">—</b><span>şəkilli</span></div></div></div>
     <div class="qb-acts">
       <label><span>📥</span>JSON yüklə<input type="file" accept=".json,application/json" style="display:none" onchange="qbImport(this)"></label>
       <button onclick="qbEdit(null)"><span>➕</span>Yeni sual</button>
       <button onclick="qbExport()"><span>💾</span>Yedək al</button></div>
-    <div class="pq-chips" id="qb-fd" style="margin-bottom:12px"></div>
-    <div class="card"><div class="field-row">
-      <div class="field"><label id="qb-ftl">Mövzu</label><select id="qb-ft" onchange="qbF('t',this.value)"></select></div>
-      <div class="field"><label>İl</label><select id="qb-fy" onchange="qbF('y',this.value)"></select></div></div>
-      <div class="field" style="margin-bottom:10px;"><input type="text" id="qb-fs" placeholder="Axtar: sual mətni və ya ID" oninput="qbF('s',this.value)"></div>
-      <div id="qb-list"><div class="empty-state">Yüklənir...</div></div></div>`;
+    <div id="qb-hid" hidden><div id="qb-fd"></div><label id="qb-ftl">Mövzu</label><select id="qb-ft"></select><select id="qb-fy"></select></div>
+    <div class="qb-find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="qb-fs" placeholder="Axtar: sual mətni, mövzu və ya ID" enterkeyhint="search" oninput="qbF('s',this.value)"></div>
+    <div id="qb-yrs"></div>
+    <div id="qb-list"><div class="empty-state">Yüklənir...</div></div>`;
   main.appendChild(pn);
   tb.addEventListener("click", () => {
     document.querySelectorAll(".tab-btn[data-tab]").forEach(b => b.classList.remove("active"));
@@ -13550,43 +13616,81 @@ function homeExtra(){
     await db.collection("qbankMeta").doc("index").set({ topics, sets: buildSets(QB.all), folders: QB.folders || {}, total: QB.all.length, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
     if (window._PQ) window._PQ.idx = null;
   }
-  function render() {
-    const all = QB.all || [], fd = QB.f.d, key = q => fd ? q.set : (q.topic || "Digər");
-    const a = all.filter(q => fd ? q.set && (q.folder || "buraxilis") === fd : !q.set);
-    $("qb-fd").innerHTML = [["", "Mövzular", all.filter(q => !q.set).length]].concat(Object.keys(QB_F).map(k => [k, QB_F[k], new Set(all.filter(q => q.set && (q.folder || "buraxilis") === k).map(q => q.set)).size + " sınaq"]))
-      .map(x => `<button class="pq-chip ${fd === x[0] ? "on" : ""}" data-f="${x[0]}" onclick="qbD('${x[0]}')">📁 ${esc(x[1])} · ${x[2]}</button>`).join("")
-      + `<button class="pq-chip qb-newf" onclick="qbNewFolder()">➕ Yeni qovluq</button>`;
-    $("qb-ftl").textContent = fd ? "Sınaq" : "Mövzu";
-    $("qb-n").textContent = a.length;
-    $("qb-t").textContent = new Set(a.map(key)).size;
-    try { $("qb-t").nextElementSibling.textContent = fd ? "fayl" : "mövzu"; } catch (e) {}
-    $("qb-i").textContent = a.filter(q => q.imageBase64).length;
-    const topics = [...new Set(a.map(key))].sort((x, y) => x.localeCompare(y, "az"));
-    const years = [...new Set(a.map(q => q.year).filter(Boolean))].sort();
-    $("qb-ft").innerHTML = `<option value="">Hamısı</option>` + topics.map(t => `<option ${QB.f.t === t ? "selected" : ""}>${esc(t)}</option>`).join("");
-    $("qb-fy").innerHTML = `<option value="">Hamısı</option>` + years.map(y => `<option ${String(QB.f.y) === String(y) ? "selected" : ""}>${y}</option>`).join("");
-    const s = QB.f.s.trim().toLowerCase();
-    const list = a.filter(q => (!QB.f.t || key(q) === QB.f.t) && (!QB.f.y || String(q.year) === String(QB.f.y)) && (!s || (q.text || "").toLowerCase().includes(s) || q.id.toLowerCase().includes(s)))
-      .sort((x, y) => String(key(x)).localeCompare(String(key(y)), "az") || (fd ? (x.setOrder || x.no || 0) - (y.setOrder || y.no || 0) : (x.year || 0) - (y.year || 0) || (x.no || 0) - (y.no || 0)));
-    if (fd && !QB.f.t) { qbSets(a, fd); return; }
-    const back = fd ? `<button class="qb-back" onclick="qbF('t','')">‹ ${esc(QB_F[fd] || "Qovluq")}</button><div class="qb-seth">📄 ${esc(QB.f.t)}</div>` : "";
-    $("qb-list").innerHTML = back + (list.length ? `<div class="muted-note" style="margin-bottom:8px;">${list.length} sual</div>` + list.map(q => `<div class="qb-row" onclick="qbEdit('${q.id}')">
-      <div class="qb-no">${q.no || "•"}</div>
-      <div style="flex:1;min-width:0;"><div class="qb-txt">${esc(q.text || "(şəkilli sual)")}</div><div class="qb-sub">${esc((fd ? [q.topic, { open: "Açıq (kodlaşdırılan)", detailed: "Yazılı (ətraflı)" }[q.examType]] : [q.year, q.exam, q.topic]).filter(Boolean).join(" · "))}</div></div>
-      ${q.imageBase64 ? `<img class="qb-th" src="${q.imageBase64}" alt="">` : ""}
-      <span class="qb-ans">${L[q.correctIndex] || "?"}</span></div>`).join("") : `<div class="empty-state">Sual yoxdur. «JSON yüklə» ilə əlavə edin.</div>`);
-    ttmTeX($("qb-list"));
+  // ---------- görünüş: Fənlər → Mövzular (proqram sırası ilə) → Suallar ----------
+  const QS = [[/riyaz/, "pi", "blue", "#123F9C", "#3B82F6"], [/azerbaycan/, "schwa", "orange", "#A83E0B", "#F9813A"], [/edebiyyat/, "open", "red", "#8F1130", "#E8476A"], [/ingilis/, "en", "purple", "#4C1D95", "#8B5CF6"], [/tarix/, "column", "gold", "#6E4A0B", "#C99522"], [/cograf/, "globe", "teal", "#0A5A56", "#17A79B"], [/biolog/, "dna", "green", "#1E6410", "#4FAE24"], [/kimya/, "flask", "pink", "#841A5C", "#DB4A98"], [/fizik/, "atom", "sky", "#0B568A", "#2BA0E0"], [/informat/, "code", "graphite", "#2C3743", "#667789"]];
+  const qSt = x => { const n = v2Norm(x); return QS.find(r => r[0].test(n)) || [0, "clip", "blue", "#0B3C5D", "#2B6E9E"]; };
+  const sOf = q => q.subject || "Riyaziyyat", q1 = x => esc(JSON.stringify(x));
+  const BK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  const FC = { buraxilis: "#EF4444", blok: "#6366F1", kuiz: "#10B981" };
+  const topicsOf = sb => [...new Set((QB.all || []).filter(q => !q.set && sOf(q) === sb).map(q => q.topic || "Digər"))].sort((a, b) => ttmTopicCmp(a, b, sb));
+  const vk = () => [QB.f.sb, QB.f.d, QB.f.t].join("|");
+  // o: sb = fənn, d = qovluq, t = mövzu / sınaq
+  function qbGo(o, back) {
+    QB.pos[vk()] = scrollY; Object.assign(QB.f, { y: "", s: "" }, o); const i = $("qb-fs"), k1 = vk(); if (i) i.value = "";
+    render(); const l = $("qb-list"); l.classList.remove("go-f", "go-b"); void l.offsetWidth; l.classList.add(back ? "go-b" : "go-f");
+    const y = back ? QB.pos[vk()] || 0 : 0; window.scrollTo(0, y); if (y) [30, 120].forEach(t => setTimeout(() => { if (Math.abs(scrollY - y) > 4 && vk() === k1) window.scrollTo(0, y); }, t)); // brauzer geri qayıdanda öz mövqeyini qoyur
   }
-  // qovluğun içindəki fayllar (sınaqlar)
-  function qbSets(a, fd) {
+  window.qbGo = qbGo;
+  window.qbBack = () => { const f = QB.f; if (f.s) { f.s = ""; $("qb-fs").value = ""; render(); return true; } if (f.t) qbGo({ t: "" }, 1); else if (f.d) qbGo({ d: "" }, 1); else if (f.sb) qbGo({ sb: "" }, 1); else return false; return true; };
+  function folders(all, sb) {
+    return `<div class="qb-fo">${Object.keys(QB_F).map(k => { const n = new Set(all.filter(q => q.set && (q.folder || "buraxilis") === k && (!sb || sOf(q) === sb)).map(q => q.set)).size; return `<button type="button" style="--c:${FC[k] || (QB.folders[k] || {}).color || "#F59E0B"}" onclick="qbGo({d:'${k}'})"><i></i><div style="min-width:0"><b>${esc(QB_F[k])}</b><small>${n ? n + " fayl" : "Boşdur"}</small></div></button>`; }).join("")}${sb ? "" : `<button type="button" class="n" onclick="qbNewFolder()">+ Yeni qovluq</button>`}</div>`;
+  }
+  const rows = (list, fd) => list.map(q => `<div class="qb-row" onclick="qbEdit('${esc(q.id)}')">
+      <div class="qb-no">${esc(q.no || "•")}</div>
+      <div style="flex:1;min-width:0;"><div class="qb-txt">${esc(q.text || "(şəkilli sual)")}</div><div class="qb-sub">${esc((fd ? [q.topic, { open: "Açıq (kodlaşdırılan)", detailed: "Yazılı (ətraflı)" }[q.examType]] : [q.year, q.exam, QB.f.t ? q.subtopic : q.topic]).filter(Boolean).join(" · "))}</div></div>
+      ${q.imageBase64 ? `<img class="qb-th" src="${q.imageBase64}" alt="" loading="lazy">` : ""}
+      <span class="qb-ans">${L[q.correctIndex] || "?"}</span></div>`).join("");
+  function render() {
+    const all = QB.all || [], f = QB.f, fd = f.d, key = q => fd ? q.set : (q.topic || "Digər");
+    if (fd && !QB_F[fd]) f.d = "";
+    const a = all.filter(q => (!f.sb || sOf(q) === f.sb) && (fd ? q.set && (q.folder || "buraxilis") === fd : !q.set)), s = f.s.trim().toLowerCase();
+    if (f.t && !s && !a.some(q => key(q) === f.t)) f.t = ""; // son sual silinibsə siyahıya qayıt
+    // gizli seçicilər: «Bu mövzudan sınaq hazırla» bunları oxuyur
+    $("qb-fd").innerHTML = `<i class="on" data-f="${esc(fd)}"></i>`; $("qb-ftl").textContent = fd ? "Sınaq" : "Mövzu"; $("qb-ft").innerHTML = `<option selected>${esc(f.t)}</option>`; $("qb-ft").value = f.t;
+    $("qb-n").textContent = all.length; $("qb-t").textContent = new Set(all.filter(q => !q.set).map(q => q.topic)).size; $("qb-i").textContent = all.filter(q => q.imageBase64).length;
+    pn.classList.toggle("qv-r", !f.sb && !fd && !f.t); pn.classList.toggle("qv-t", !!f.t);
+    const head = (t, sub) => { $("qb-nav").innerHTML = `<div class="qb-h"><button type="button" onclick="qbBack()" aria-label="Geri">${BK}</button><div><b>${esc(t)}</b><small>${esc(sub)}</small></div></div>`; };
+    const box = $("qb-list"); $("qb-nav").innerHTML = ""; $("qb-yrs").innerHTML = "";
+    if (s) { // axtarış — cari yerdə
+      if (f.sb || fd || f.t) head(f.t || (fd ? QB_F[fd] : f.sb), "Axtarış");
+      const pool = f.sb || fd ? a : all, hit = pool.filter(q => (!f.t || key(q) === f.t) && [q.text, q.topic, q.set, q.id].some(x => String(x || "").toLowerCase().includes(s)));
+      box.innerHTML = hit.length ? `<div class="muted-note" style="margin-bottom:8px;">${hit.length} sual tapıldı${hit.length > 100 ? " · ilk 100 göstərilir" : ""}</div>` + rows(hit.slice(0, 100), fd) : `<div class="empty-state">«${esc(f.s.trim())}» üzrə sual tapılmadı. Başqa söz yoxlayın.</div>`;
+      ttmTeX(box); return;
+    }
+    if (f.t) return questions(a.filter(q => key(q) === f.t), a, key, head, box);
+    if (fd) return qbSets(a, fd, head);
+    if (f.sb) return topicList(all, a, head, box);
+    // --- fənlər ---
+    const c = {}; all.forEach(q => { const k = sOf(q), o = c[k] = c[k] || { n: 0, t: new Set() }; if (!q.set) { o.n++; o.t.add(q.topic); } });
+    const o0 = x => { const i = QS.findIndex(r => r[0].test(v2Norm(x))); return i < 0 ? 99 : i; }, ks = Object.keys(c).sort((x, y) => o0(x) - o0(y));
+    box.innerHTML = ks.length ? `<div class="qb-lb">Fənlər</div><div class="qb-g">${ks.map(k => { const st = qSt(k), ic = v2Icon(k); return `<button type="button" class="qb-3" style="--a:${st[3]};--b:${st[4]}" onclick="qbGo({sb:${q1(k)}})"><span class="f">${ic.t}</span><img class="o" alt="" hidden data-o="${st[1]}" data-t="${st[2]}"><b>${esc(k)}</b><span>${c[k].t.size} mövzu · ${c[k].n} sual</span></button>`; }).join("")}</div><div class="qb-lb">Hazır sınaqlar</div>${folders(all, "")}`
+      : `<div class="empty-state">Baza boşdur. «JSON yüklə» ilə sual əlavə edin.</div>${folders(all, "")}`;
+    box.querySelectorAll("img[data-o]").forEach(im => { if (window.ttmCS) ttmCS.paint(im.dataset.o, "ice" === im.dataset.t ? "blue" : im.dataset.t).then(u => { im.src = u; im.hidden = false; im.previousElementSibling.remove(); }).catch(() => {}); });
+  }
+  function topicList(all, a, head, box) {
+    const sb = QB.f.sb, st = qSt(sb), T = topicsOf(sb), g = {}; a.forEach(q => { const o = g[q.topic || "Digər"] = g[q.topic || "Digər"] || { n: 0, y: [] }; o.n++; if (q.year) o.y.push(+q.year); });
+    head(sb, `${T.length} mövzu · ${a.length} sual`); let sec = "";
+    const hasSets = all.some(q => q.set && sOf(q) === sb);
+    box.innerHTML = (T.length ? T.map((t, i) => { const sc = ttmTopicSec(t, sb), h = sc && sc !== sec ? `<div class="qb-lb">${esc(sc)}</div>` : ""; if (sc) sec = sc; const o = g[t], y0 = Math.min(...o.y), y1 = Math.max(...o.y);
+      return h + `<button type="button" class="qb-tp" style="--a:${st[3]};--b:${st[4]}" onclick="qbGo({t:${q1(t)}})"><span class="no">${i + 1}</span><div><b>${esc(t)}</b><small>${o.n} sual${o.y.length ? " · " + (y0 === y1 ? y0 : y0 + "–" + y1) : ""}</small></div><span class="v2-chev">›</span></button>`; }).join("") : `<div class="empty-state">Bu fəndə mövzu yoxdur. «JSON yüklə» ilə əlavə edin.</div>`) + (hasSets ? `<div class="qb-lb">Hazır sınaqlar</div>${folders(all, sb)}` : "");
+  }
+  function questions(q0, a, key, head, box) {
+    const f = QB.f, fd = f.d, ys = [...new Set(q0.map(q => q.year).filter(Boolean))].sort(), list = q0.filter(q => !f.y || String(q.year) === String(f.y)).sort((x, y) => fd ? (x.setOrder || x.no || 0) - (y.setOrder || y.no || 0) : (x.year || 0) - (y.year || 0) || (x.no || 0) - (y.no || 0));
+    head(f.t, `${fd ? QB_F[fd] : sOf(q0[0])} · ${list.length} sual`);
+    if (!fd && ys.length > 1) $("qb-yrs").innerHTML = `<div class="qb-yr">${[""].concat(ys).map(y => `<button type="button" class="${String(f.y) === String(y) ? "on" : ""}" onclick="qbF('y','${esc(y)}')">${y || "Bütün illər"}</button>`).join("")}</div>`;
+    const T = fd ? [...new Set(a.map(key))].sort((x, y) => x.localeCompare(y, "az", { numeric: true })) : topicsOf(sOf(q0[0])), i = T.indexOf(f.t), nb = (t, l) => t ? `<button type="button" onclick="qbGo({t:${q1(t)}},${l ? 1 : 0})">${l ? "‹ " : ""}${esc(t)}${l ? "" : " ›"}</button>` : "<span></span>";
+    box.innerHTML = rows(list, fd) + (T.length > 1 ? `<div class="qb-pn">${nb(T[i - 1], 1)}${nb(T[i + 1], 0)}</div>` : "");
+    ttmTeX(box);
+  }
+  // qovluğun içindəki fayllar (sınaqlar) — fənnə görə qruplanır
+  function qbSets(a, fd, head) {
     const g = {};
-    a.forEach(q => { const o = g[q.set] = g[q.set] || { n: 0, img: 0, open: 0, subj: q.subject || "" }; o.n++; if (q.imageBase64) o.img++; if (q.examType === "open" || q.examType === "detailed") o.open++; });
-    const names = Object.keys(g).sort((x, y) => x.localeCompare(y, "az")), custom = !QB_BASE.includes(fd);
-    $("qb-list").innerHTML = `<div class="muted-note" style="margin-bottom:8px;">📁 ${esc(QB_F[fd] || "")} · ${names.length} fayl</div>` + (names.length ? names.map(n => { const o = g[n];
-      return `<div class="qb-row qb-file" data-set="${esc(n)}" onclick="qbF('t',this.dataset.set)"><div class="qb-fic">📄</div>
-        <div style="flex:1;min-width:0;"><div class="qb-ftt">${esc(n)}</div><div class="qb-sub">${[o.subj, o.n + " sual", o.open ? o.open + " açıq/yazılı" : "", o.img ? o.img + " şəkilli" : ""].filter(Boolean).map(esc).join(" · ")}</div></div>
-        <span class="v2-chev">›</span></div>`; }).join("")
-      : `<div class="empty-state">Bu qovluq boşdur. «JSON yüklə» ilə fayl əlavə edin.${custom ? `<br><button class="btn-small" style="margin-top:12px" onclick="qbDelFolder('${fd}')">🗑 Qovluğu sil</button>` : ""}</div>`);
+    a.forEach(q => { const o = g[q.set] = g[q.set] || { n: 0, img: 0, open: 0, subj: sOf(q) }; o.n++; if (q.imageBase64) o.img++; if (q.examType === "open" || q.examType === "detailed") o.open++; });
+    const names = Object.keys(g).sort((x, y) => g[x].subj.localeCompare(g[y].subj, "az") || x.localeCompare(y, "az", { numeric: true })), custom = !QB_BASE.includes(fd), many = new Set(names.map(n => g[n].subj)).size > 1; let sj = "";
+    head(QB_F[fd] || "Qovluq", `${QB.f.sb ? QB.f.sb + " · " : ""}${names.length} fayl`);
+    $("qb-list").innerHTML = names.length ? names.map((n, i) => { const o = g[n], st = qSt(o.subj), h = many && o.subj !== sj ? `<div class="qb-lb">${esc(sj = o.subj)}</div>` : "";
+      return h + `<button type="button" class="qb-tp qb-file" style="--a:${st[3]};--b:${st[4]}" onclick="qbGo({t:${q1(n)}})"><span class="no">${i + 1}</span><div><b>${esc(n)}</b><small>${[o.n + " sual", o.open ? o.open + " açıq/yazılı" : "", o.img ? o.img + " şəkilli" : ""].filter(Boolean).join(" · ")}</small></div><span class="v2-chev">›</span></button>`; }).join("")
+      : `<div class="empty-state">Bu qovluq boşdur. «JSON yüklə» ilə fayl əlavə edin.${custom && !QB.f.sb ? `<br><button class="btn-small" style="margin-top:12px" onclick="qbDelFolder('${fd}')">Qovluğu sil</button>` : ""}</div>`;
   }
   window.qbNewFolder = () => {
     const ov = sheet(`<div class="pq-sh-h"><b>Yeni qovluq</b><button class="pq-x" onclick="this.closest('.pq-ov').remove()">✕</button></div>
@@ -13619,7 +13723,8 @@ function homeExtra(){
       delete QB.folders[key]; delete QB_F[key]; QB.f.d = ""; QB.f.t = ""; render(); toast("Qovluq silindi");
     } catch (e) { console.error(e); toast("Xəta: " + errAz(e)); }
   };
-  window.qbF = (k, v) => { QB.f[k] = v; render(); };
+  let sT = 0;
+  window.qbF = (k, v) => { QB.f[k] = v; if (k === "s") { clearTimeout(sT); sT = setTimeout(render, 180); } else render(); };
   window.qbD = d => { QB.f.d = d; QB.f.t = ""; QB.f.y = ""; render(); };
 
   function sheet(html) {
@@ -13709,7 +13814,7 @@ function homeExtra(){
   let ED = null;
   window.qbEdit = (id) => {
     const q = id ? (QB.all || []).find(x => x.id === id) : null;
-    ED = q ? JSON.parse(JSON.stringify(q)) : { id: "Q-" + Date.now().toString(36).toUpperCase(), text: "", options: ["", "", "", "", ""], correctIndex: 0, topic: QB.f.t || "", subject: "Riyaziyyat", year: "", exam: "", subtopic: "", imageBase64: "", _new: true };
+    ED = q ? JSON.parse(JSON.stringify(q)) : { id: "Q-" + Date.now().toString(36).toUpperCase(), text: "", options: ["", "", "", "", ""], correctIndex: 0, topic: QB.f.d ? "" : QB.f.t || "", subject: QB.f.sb || "Riyaziyyat", year: "", exam: "", subtopic: "", imageBase64: "", _new: true };
     delete ED.updatedAt;
     const ov = sheet("");
     ED._ov = ov; draw();
@@ -13724,7 +13829,7 @@ function homeExtra(){
         <input type="file" accept="image/*" onchange="qbImg(this)"></div>
       <div class="field" style="margin-bottom:6px;"><label>Variantlar (düz cavabın hərfinə toxunun)</label></div>
       ${L.split("").map((l, k) => `<div class="qb-oi"><button class="${e.correctIndex === k ? "on" : ""}" onclick="qbCor(${k})">${l}</button><input id="qe-o${k}" value="${v(e.options[k])}"></div>`).join("")}
-      <div class="field-row" style="margin-top:10px;"><div class="field"><label>Mövzu</label><input id="qe-topic" value="${v(e.topic)}" list="qe-tl"><datalist id="qe-tl">${[...new Set((QB.all || []).map(q => q.topic))].map(t => `<option value="${v(t)}">`).join("")}</datalist></div>
+      <div class="field-row" style="margin-top:10px;"><div class="field"><label>Mövzu</label><input id="qe-topic" value="${v(e.topic)}" list="qe-tl"><datalist id="qe-tl">${[...new Set((QB.all || []).map(q => q.topic).filter(Boolean))].sort((a, b) => ttmTopicCmp(a, b)).map(t => `<option value="${v(t)}">`).join("")}</datalist></div>
         <div class="field"><label>Alt mövzu</label><input id="qe-sub" value="${v(e.subtopic)}"></div></div>
       <div class="field-row"><div class="field"><label>İl</label><input id="qe-year" type="number" value="${v(e.year)}"></div>
         <div class="field"><label>İmtahan</label><input id="qe-exam" value="${v(e.exam)}" placeholder="Məs: Buraxılış"></div></div>
@@ -15203,6 +15308,7 @@ function homeExtra(){
 .bq-it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px;border-radius:16px;background:#fff;border:1px solid var(--color-gray);margin-bottom:8px;font-family:inherit;color:inherit}
 .bq-it:active{transform:scale(.98)}
 .bq-it .ic{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex:none}
+.bq-n{width:32px;height:32px;border-radius:10px;background:#EAF1FE;color:#1450C7;font-size:13px;font-weight:800;display:grid;place-items:center;flex:none;font-variant-numeric:tabular-nums}
 .bq-it .t{font-weight:800;font-size:14.5px}
 .bq-it .s{font-size:12px;color:var(--color-text-muted);margin-top:2px}
 .bq-it .n{margin-left:auto;font-size:11px;font-weight:800;background:#22c55e;color:#fff;padding:3px 8px;border-radius:999px}
@@ -15367,19 +15473,19 @@ window.addEventListener("resize", () => { clearTimeout(window._bqFitT); window._
   const sfAll = () => { const o = { ...BQ_SF }; Object.entries(BQ.folders || {}).forEach(([k, v]) => { if (v && v.name) o[k] = [v.name, v.color || "#f59e0b"]; }); return o; };
   window.bqFolder = async (f) => {
     BQ.view = "folder"; BQ.folder = f; await getIdx();
-    const L2 = Object.entries(BQ.sets || {}).filter(([, o]) => (o.folder || "buraxilis") === f && okS(o.subject)).sort((a, b) => a[0].localeCompare(b[0], "az"));
-    sheet(esc((sfAll()[f] || BQ_SF.buraxilis)[0]), L2.length ? L2.map(([n, o]) => `<button class="bq-it" onclick='bqTopic(${JSON.stringify("set:" + n).replace(/'/g, "&#39;")})'><div style="min-width:0"><div class="t">${esc(n)}</div><div class="s">${esc(o.subject || "")} · ${o.count} sual</div></div><span class="v2-chev" style="margin-left:auto">›</span></button>`).join("")
+    const L2 = Object.entries(BQ.sets || {}).filter(([, o]) => (o.folder || "buraxilis") === f && okS(o.subject)).sort((a, b) => String(a[1].subject || "").localeCompare(String(b[1].subject || ""), "az") || a[0].localeCompare(b[0], "az", { numeric: true })); let ps = ""; const many = new Set(L2.map(x => x[1].subject || "")).size > 1;
+    sheet(esc((sfAll()[f] || BQ_SF.buraxilis)[0]), L2.length ? L2.map(([n, o]) => (many && (o.subject || "Digər") !== ps ? `<div class="pq-lbl">${esc(ps = o.subject || "Digər")}</div>` : "") + `<button class="bq-it" onclick='bqTopic(${JSON.stringify("set:" + n).replace(/'/g, "&#39;")})'><div style="min-width:0"><div class="t">${esc(n)}</div><div class="s">${esc(o.subject || "")} · ${o.count} sual</div></div><span class="v2-chev" style="margin-left:auto">›</span></button>`).join("")
       : `<div class="pq-empty">Bu papka boşdur. «Sual bazası» bölməsindən sınaq JSON-u yükləyin.</div>`, footHtml(), "bqSubjects()");
   };
   window.bqSubj = async (s) => {
     if (!okS(s)) return;
     BQ.subj = s; BQ.view = "topics";
     const I = await getIdx();
-    const ts = Object.keys(I).filter(t => (I[t].subject || "Riyaziyyat") === s).sort((a, b) => a.localeCompare(b, "az"));
+    const ts = Object.keys(I).filter(t => (I[t].subject || "Riyaziyyat") === s).sort((a, b) => ttmTopicCmp(a, b, s)); let sec = "";
     const selBy = {}; BQ.sel.forEach(q => { selBy[q.topic] = (selBy[q.topic] || 0) + 1; });
-    sheet(esc(s), ts.map(t => {
-      const o = I[t], y = (o.years || []).slice().sort();
-      return `<button class="bq-it" onclick='bqTopic(${JSON.stringify(t).replace(/'/g, "&#39;")})'><div style="min-width:0"><div class="t">${esc(t)}</div><div class="s">${o.count} sual${y.length ? " · " + (y[0] === y[y.length - 1] ? y[0] : y[0] + "–" + y[y.length - 1]) : ""}</div></div>${selBy[t] ? `<span class="n">${selBy[t]} seçilib</span>` : `<span class="v2-chev" style="margin-left:auto">›</span>`}</button>`;
+    sheet(esc(s), ts.map((t, ti) => {
+      const o = I[t], y = (o.years || []).slice().sort(), sc = ttmTopicSec(t, s), sh = sc && sc !== sec ? `<div class="pq-lbl"${ti ? "" : ' style="margin-top:0"'}>${esc(sc)}</div>` : ""; if (sc) sec = sc;
+      return sh + `<button class="bq-it" onclick='bqTopic(${JSON.stringify(t).replace(/'/g, "&#39;")})'><span class="bq-n">${ti + 1}</span><div style="min-width:0"><div class="t">${esc(t)}</div><div class="s">${o.count} sual${y.length ? " · " + (y[0] === y[y.length - 1] ? y[0] : y[0] + "–" + y[y.length - 1]) : ""}</div></div>${selBy[t] ? `<span class="n">${selBy[t]} seçilib</span>` : `<span class="v2-chev" style="margin-left:auto">›</span>`}</button>`;
     }).join(""), footHtml(), "bqSubjects()");
   };
   window.bqSubjects = bqSubjects;
@@ -22754,6 +22860,249 @@ html[data-nv=back] #view-admin .tab-panel.active,html[data-nv=back] #view-studen
 @media (min-width:768px){.xc-card,.xc-track.one .xc-card{flex-basis:calc(50% - 6px)}}
 @media (min-width:1280px){.xc-card{flex-basis:calc(33.333% - 8px)}}
 </style>
+<style id="v7-cover-css">
+/* ===== v7: üz qabığı dizaynı ===== */
+.ttm-cv.cs{background:#0B3C5D}
+.cs .cs-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cs .cs-as{visibility:hidden}.cs .cs-as.ok{visibility:visible}
+.cs .cs-ob{position:absolute;height:auto;display:block}
+.cs .cs-sh{position:absolute;inset:0;pointer-events:none}
+.cs .cs-lg{position:absolute;left:5.4%;top:7.4%;display:flex;align-items:center;gap:1.5cqw;font-family:Montserrat,var(--font-main),sans-serif;font-size:2.7cqw;font-weight:700;line-height:1.1;pointer-events:none}
+.cs .cs-lg b{display:grid;place-items:center;width:8.2cqw;height:8.2cqw;border-radius:2.1cqw;font-size:2.8cqw;font-weight:800;letter-spacing:-.02em}
+.cs .cs-lg i{width:1px;height:4cqw;background:currentColor;opacity:.6}
+.cs .cs-g{position:absolute;display:flex;flex-direction:column;gap:2.1cqw}
+.cs .cs-l{display:inline-flex;align-items:flex-start;gap:.45em;max-width:100%;box-sizing:border-box}
+.cs .cs-l>span{min-width:0;overflow-wrap:anywhere;white-space:pre-line}
+.cs .cs-l>i{flex:none;line-height:0}.cs .cs-l>i svg{width:1.15em;height:1.15em}
+.cs .cs-x{position:absolute;width:max-content;max-width:92%}
+.cs.ph [data-l=title],.cs.ph [data-l=topic]{opacity:.6}
+/* müəllim forması */
+.ec-subj button.sw{border-style:dashed;color:#1450C7}
+.ec-strip{display:flex;gap:9px;overflow-x:auto;margin-top:12px;padding:3px 3px 6px;max-width:520px;scrollbar-width:none;overscroll-behavior-x:contain}
+.ec-strip::-webkit-scrollbar{display:none}
+.ec-strip button{flex:0 0 118px;padding:0;border:0;border-radius:13px;background:none;box-shadow:0 0 0 1.5px #e1e8f1;cursor:pointer;overflow:hidden;line-height:0}
+.ec-strip button.on{box-shadow:0 0 0 3px #1D6FD6}
+.ec-strip .ttm-cv,.cx-tg .ttm-cv{border-radius:0;pointer-events:none}
+.ec-btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;max-width:520px;margin-top:8px}
+.ec-btns button{margin:0;min-height:48px;border:0;border-radius:14px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.ec-btns svg{width:19px;height:19px;flex:none}
+.ec-btns .p{background:#1450C7;color:#fff}
+/* redaktor */
+.cx{position:fixed;inset:0;z-index:5200;height:100dvh;background:#EEF2F7;display:flex;flex-direction:column;color:#1c2530;overflow:hidden}
+.cx button{font-family:inherit;cursor:pointer}
+.cx-h{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;background:#fff;border-bottom:1px solid #e3e9f1}
+.cx-h b{flex:1;font-size:16px;color:var(--color-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:4px}
+.cx-ib{width:44px;height:44px;border:0;border-radius:13px;background:transparent;display:grid;place-items:center;font-size:17px;color:#33475b;flex:none}
+.cx-ib svg{width:21px;height:21px}.cx-ib:disabled{opacity:.28}
+.cx-ok{min-height:42px;padding:0 17px;border:0;border-radius:13px;background:#1450C7;color:#fff;font-size:14.5px;font-weight:800;flex:none}
+.cx-m{flex:1;min-height:0;display:flex;flex-direction:column}
+.cx-st{padding:12px 12px 8px;display:flex;flex-direction:column;align-items:center;flex:none}
+.cx-cv{position:relative;width:100%;max-width:min(560px,62dvh)}
+.cx-cv .ttm-cv{border-radius:16px;box-shadow:0 10px 26px rgba(11,40,80,.22);-webkit-user-select:none;user-select:none}
+.cx-cv .cs-l,.cx-cv .cs-ob{touch-action:none;cursor:grab}
+.cx-cv .sel{outline:2px solid #38BDF8;outline-offset:3px;border-radius:4px}
+.cx-gd{position:absolute;background:#F472B6;display:none;pointer-events:none;z-index:3}
+.cx-gd.v{top:0;bottom:0;width:1.5px}.cx-gd.h{left:0;right:0;height:1.5px}
+.cx-p{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:#fff;border-radius:20px 20px 0 0;padding:14px 14px 20px;box-shadow:0 -4px 18px rgba(11,40,80,.07)}
+.cx-t{display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid #e3e9f1;padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px))}
+.cx-t button{border:0;background:none;min-height:50px;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:700;color:#5f6f82}
+.cx-t button svg{width:22px;height:22px}
+.cx-t button.on{color:#1450C7;background:#EAF1FE}
+.cx-l{font-size:13px;font-weight:800;color:#33475b;margin:16px 0 8px}.cx-l:first-child{margin-top:0}
+.cx-row{display:flex;gap:8px;overflow-x:auto;padding:3px 14px 5px;margin:0 -14px;scrollbar-width:none;overscroll-behavior-x:contain}
+.cx-row::-webkit-scrollbar{display:none}
+.cx-row.wrap{flex-wrap:wrap;overflow:visible}
+.cx-c{flex:none;min-height:44px;padding:0 15px;border:0;border-radius:13px;background:#F0F4F9;font-size:14px;font-weight:700;color:#33475b;white-space:nowrap}
+.cx-c.on{background:#1450C7;color:#fff}
+.cx-tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cx-tg button{position:relative;padding:0;border:0;border-radius:14px;overflow:hidden;background:#dfe7f0;box-shadow:0 2px 8px rgba(11,40,80,.12);line-height:0}
+.cx-tg button.on{box-shadow:0 0 0 3px #1D6FD6}
+.cx-w{position:relative}.cx-w>.del{position:absolute;right:4px;top:4px;width:36px;height:36px;border:0;border-radius:11px;background:rgba(8,20,40,.72);color:#fff;font-size:14px}
+.cx-sw{flex:none;width:44px;height:44px;border:0;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(11,40,80,.16);position:relative;padding:0}
+.cx-sw.on::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2.5px solid #1D6FD6}
+.cx-sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.cx-th{flex:none;width:62px;border:0;background:none;padding:0;font-size:11.5px;font-weight:700;color:#43566b}
+.cx-th i{display:block;height:44px;border-radius:12px;margin-bottom:4px;background-size:cover;background-position:center}
+.cx-th.on i{box-shadow:0 0 0 2px #fff,0 0 0 4.5px #1D6FD6}
+.cx-ob{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.cx-ob button{border:0;border-radius:15px;padding:8px 4px 7px;background:linear-gradient(160deg,#16294a,#0c1a33);color:#dbe6f5;font-size:11.5px;font-weight:700;min-width:0}
+.cx-ob button.on{box-shadow:0 0 0 3px #1D6FD6}
+.cx-ob img{display:block;width:100%;aspect-ratio:8/7;object-fit:contain}
+.cx-ob .no{display:grid;place-items:center;background:#F0F4F9;color:#43566b}
+.cx-s{display:grid;grid-template-columns:92px 1fr 46px;align-items:center;gap:10px;min-height:44px;font-size:13.5px;font-weight:700;color:#43566b}
+.cx-s output{text-align:right;font-variant-numeric:tabular-nums;color:#1c2530}
+.cx-s input{width:100%;height:32px;margin:0;accent-color:#1450C7;touch-action:pan-y}
+.cx-in{width:100%;min-height:48px;padding:10px 13px;border:1.5px solid #dbe3ec;border-radius:13px;font:inherit;font-size:16px;color:#1c2530;background:#F8FAFC}
+.cx-fs{display:flex;gap:7px}.cx-fs button{flex:1;min-height:46px;border:0;border-radius:12px;background:#F0F4F9;font-size:16px;color:#33475b;display:grid;place-items:center}
+.cx-fs button svg{width:20px;height:20px}.cx-fs button.on{background:#1450C7;color:#fff}
+.cx-ps{flex:none;width:88px;height:66px;border:0;border-radius:14px;background:linear-gradient(140deg,#0B3C8C,#04133A);display:grid;place-items:center;font-size:13px;overflow:hidden;padding:0}
+.cx-ps .q{display:inline-block;font-size:19px;pointer-events:none}
+.cx-tl{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;font-size:14px;font-weight:700;color:#33475b}
+.cx-tl+.cx-tl{border-top:1px solid #edf1f6}
+.cx-tl button{width:52px;height:32px;border:0;border-radius:99px;background:#CBD5E1;position:relative;flex:none;transition:background .15s ease}
+.cx-tl button::before{content:"";position:absolute;inset:-7px}
+.cx-tl button::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .15s var(--ease-out,ease)}
+.cx-tl button.on{background:#1450C7}.cx-tl button.on::after{transform:translateX(20px)}
+.cx-b{width:100%;min-height:48px;border:0;border-radius:14px;background:#EAF1FE;color:#1450C7;font-size:14.5px;font-weight:800;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;position:relative;overflow:hidden}
+.cx-b input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.cx-b.r{background:#FDECEC;color:#B42318}
+.cx-n{font-size:12.5px;color:#5A6B7D;line-height:1.45;margin:4px 0 8px}
+.cx-9{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:260px}
+.cx-9 button{min-height:44px;border:0;border-radius:11px;background:#F0F4F9;display:grid;place-items:center}
+.cx-9 button::after{content:"";width:9px;height:9px;border-radius:50%;background:#7d8ea3}
+@media (min-width:600px){.cx-tg{grid-template-columns:repeat(3,minmax(0,1fr))}.cx-ob{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (min-width:900px){.cx-m{display:grid;grid-template-columns:minmax(0,1fr) 430px}.cx-st{justify-content:center;padding:28px}.cx-cv{max-width:760px}.cx-p{border-radius:0;box-shadow:-1px 0 0 #e3e9f1}.cx-tg{grid-template-columns:repeat(2,minmax(0,1fr))}.cx-ob{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<script id="v7-cover-core">
+/* ===== v7: Üz qabığı dizaynı — fon, 3D obyekt, yazı üslubu (göstərmə hissəsi: müəllim + şagird) ===== */
+(function () {
+  const E = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const PX = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+  // rəng mövzuları: ad, tünd, orta, əsas rəng, ikinci rəng, açıq fon?
+  const TH = {
+    blue: ["Mavi", "#04133A", "#0B3C8C", "#3B8BFF", "#FFC04D"], green: ["Yaşıl", "#071D22", "#12404A", "#62DB24", "#FFD24D"],
+    purple: ["Bənövşəyi", "#16063F", "#45149B", "#9B5CFF", "#FFC24D"], orange: ["Narıncı", "#2B0F05", "#8A3206", "#FF7A29", "#4DB5FF"],
+    red: ["Qırmızı", "#2A0509", "#8A1020", "#FF4757", "#FFC857"], teal: ["Firuzəyi", "#03211F", "#0B5F5C", "#1FD6C1", "#FFD166"],
+    gold: ["Qızılı", "#1A1206", "#5C4210", "#F2B632", "#FFFFFF"], pink: ["Çəhrayı", "#2B0620", "#8C1C62", "#FF5CAB", "#FFD36B"],
+    sky: ["Səma", "#06263F", "#0F6FA8", "#38C6FF", "#FF9F43"], graphite: ["Qrafit", "#101418", "#39424D", "#8FA3B8", "#FFB84D"],
+    ice: ["Ağ-mavi", "#F3F8FF", "#CFE2FF", "#1D6FD6", "#FF8A3D", 1], cream: ["Krem", "#FFF9EE", "#FBE3BE", "#D9691E", "#2E7D6B", 1], mint: ["Nanə", "#F1FCF6", "#C5EFD8", "#12915A", "#F0A020", 1]
+  };
+  const BG = { wave: "Dalğa", aurora: "Şəfəq", rings: "Halqalar", grid: "Dama", diag: "Zolaq", dots: "Nöqtələr", hex: "Altıbucaq", clean: "Sadə" };
+  // Azərbaycan hərflərini (ə, ğ, ı, ş) tam dəstəkləyən şriftlər — hamısı yoxlanılıb
+  const FT = {
+    mont: ["Montserrat", "Montserrat:wght@500;700;800;900", "sans-serif"], nun: ["Nunito", "Nunito:wght@600;700;800;900", "sans-serif"], pop: ["Poppins", "Poppins:wght@500;700;800;900", "sans-serif"],
+    ral: ["Raleway", "Raleway:wght@500;700;800;900", "sans-serif"], osw: ["Oswald", "Oswald:wght@500;600;700", "sans-serif"], exo: ["Exo 2", "Exo+2:wght@500;700;800;900", "sans-serif"],
+    unb: ["Unbounded", "Unbounded:wght@500;700;800;900", "sans-serif"], com: ["Comfortaa", "Comfortaa:wght@500;600;700", "sans-serif"], alt: ["Montserrat Alternates", "Montserrat+Alternates:wght@500;700;800;900", "sans-serif"],
+    ant: ["Anton", "Anton", "sans-serif"], jur: ["Jura", "Jura:wght@500;600;700", "sans-serif"], play: ["Playfair Display", "Playfair+Display:ital,wght@0,500;0,700;0,800;0,900;1,700", "serif"], mer: ["Merriweather", "Merriweather:wght@400;700;900", "serif"],
+    cor: ["Cormorant", "Cormorant:wght@500;600;700", "serif"], lob: ["Lobster", "Lobster", "cursive"], pac: ["Pacifico", "Pacifico", "cursive"], cav: ["Caveat", "Caveat:wght@500;600;700", "cursive"], dan: ["Dancing Script", "Dancing+Script:wght@500;600;700", "cursive"], bal: ["Balsamiq Sans", "Balsamiq+Sans:wght@400;700", "cursive"]
+  };
+  const GR = { gold: ["Qızıl", "#FFF1B8,#F6C445 45%,#B9770E"], silver: ["Gümüş", "#FFFFFF,#C9D4E2 50%,#8FA0B5"], fire: ["Alov", "#FFE259,#FF7B2E 55%,#F0353B"], ocean: ["Okean", "#B8F3FF,#3FA9FF 55%,#2A5BFF"], lime: ["Lime", "#F4FFB0,#8BE83A 55%,#17A34A"], candy: ["Şirniyyat", "#FFD1F0,#FF6AC1 50%,#8F5BFF"] };
+  const FX = { none: "Yoxdur", shadow: "Kölgə", neon: "Neon", outline: "Kontur", hollow: "İçi boş", d3: "3D", box: "Fonlu", glass: "Şüşə", line: "Alt xətt" };
+  const OB = { pi: "π", root: "√x", sum: "Σ", integral: "∫dx", fx: "f(x)", shapes: "Fiqurlar", calc: "Kalkulyator", schwa: "Ə", abc: "Kublar", open: "Kitab", en: "ABC", flask: "Kolba", mol: "Molekul", atom: "Atom", magnet: "Maqnit", dna: "DNT", leaf: "Bitki", globe: "Qlobus", column: "Sütun", hour: "Qum saatı", code: "Kod", clip: "Test vərəqi", cup: "Kubok", clock: "Saat", cap: "Məzun", target: "Hədəf" };
+  const PH = { "riyaziyyat-yasil": ["mathematics", "green"], "riyaziyyat-benovseyi": ["mathematics", "purple"], "azdili-benovseyi": ["azerbaijani", "purple"], "azdili-yasil": ["azerbaijani", "green"] };
+  const CL = ["mathematics", "chemistry", "geography", "azerbaijani", "history", "biology", "physics", "english"];
+
+  // ---------- təhlükəsiz oxuma (bazadan gələn hər dəyər yoxlanır) ----------
+  const num = (v, d, a, b) => { v = v === null || v === "" || v === undefined ? NaN : +v; return isFinite(v) ? Math.min(b, Math.max(a, v)) : d; };
+  const col = (v, d) => (typeof v === "string" && (/^#[0-9a-f]{6}$/i.test(v) || (/^g:/.test(v) && GR[v.slice(2)]))) ? v : d;
+  const key = (o, v, d) => (typeof v === "string" && Object.prototype.hasOwnProperty.call(o, v)) ? v : d;
+  const DL = { badge: { on: 1, tx: "Sınaq", f: "mont", z: 1, c: "#0B2A6B", w: 800, fx: "box", fc: "#FFFFFF" }, title: { on: 1, f: "mont", z: 1, c: "#FFFFFF", w: 900, fx: "shadow", fc: "#000000" }, topic: { on: 1, f: "mont", z: 1, c: "#FFFFFF", w: 700, fx: "glass", fc: "#FFFFFF", ic: 1 }, ex: { on: 1, tx: "Yeni yazı", f: "mont", z: 1, c: "#FFFFFF", w: 700, fx: "none", fc: "#000000", x: 6, y: 82 } };
+  function layer(l, k) {
+    const d = DL[k]; l = l && typeof l === "object" ? l : {};
+    const o = { on: l.on === undefined ? d.on : l.on ? 1 : 0, f: key(FT, l.f, d.f), z: num(l.z, d.z, .4, 3), c: col(l.c, d.c), w: num(l.w, d.w, 400, 900), fx: key(FX, l.fx, d.fx), fc: col(l.fc, d.fc), i: l.i ? 1 : 0, u: l.u ? 1 : 0, up: l.up ? 1 : 0, ls: num(l.ls, 0, -8, 40), lh: num(l.lh, 1.08, .8, 2), op: num(l.op, 100, 10, 100), r: num(l.r, 0, -45, 45), dx: num(l.dx, 0, -100, 100), dy: num(l.dy, 0, -60, 60) };
+    if (d.tx !== undefined) o.tx = String(l.tx === undefined ? d.tx : l.tx).slice(0, 80);
+    if (k === "topic") o.ic = l.ic === undefined ? 1 : l.ic ? 1 : 0;
+    if (k === "ex") { o.x = num(l.x, d.x, -10, 100); o.y = num(l.y, d.y, -10, 100); }
+    return o;
+  }
+  function clean(D) {
+    D = D && typeof D === "object" ? D : {}; const ly = D.ly || {};
+    const img = typeof D.img === "string" && D.img.length < 400000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(D.img) ? D.img : "";
+    let ph = typeof D.ph === "string" && (PH[D.ph] || CL.includes(D.ph) || (D.ph === "own" && img)) ? D.ph : "";
+    return { v: 1, s: key(BG, D.s, "wave"), t: key(TH, D.t, "blue"), ph, img: ph === "own" ? img : "", h: num(D.h, 0, 0, 360), br: num(D.br, 100, 40, 160), sh: num(D.sh, 30, 0, 90),
+      ob: key(OB, D.ob, ""), ox: num(D.ox, 51, -30, 95), oy: num(D.oy, 18, -40, 95), os: num(D.os, 49, 10, 110), of: D.of ? 1 : 0, lg: D.lg === undefined ? 1 : D.lg ? 1 : 0, lt: String(D.lt === undefined ? "Tam Tədris Mərkəzi" : D.lt).slice(0, 40), lc: col(D.lc, ""),
+      gx: num(D.gx, 6, -20, 90), gy: num(D.gy, 26, -20, 95), gw: num(D.gw, 50, 15, 100), al: ["left", "center", "right"].includes(D.al) ? D.al : "left",
+      ly: { badge: layer(ly.badge, "badge"), title: layer(ly.title, "title"), topic: layer(ly.topic, "topic") }, ex: (Array.isArray(D.ex) ? D.ex : []).slice(0, 5).map(x => layer(x, "ex")) };
+  }
+
+  // ---------- şriftlər ----------
+  const fl = {};
+  function font(k) { const f = FT[k]; if (!f || fl[k]) return; fl[k] = 1; const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=" + f[1] + "&display=swap"; document.head.appendChild(l); }
+
+  // ---------- 3D obyektlər (exam-covers.js yalnız lazım olanda yüklənir) ----------
+  let p = null;
+  function need() {
+    if (window.TTM_COVERS) return Promise.resolve(window.TTM_COVERS);
+    return p || (p = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "exam-covers.js?v=1"; s.onload = () => window.TTM_COVERS ? res(window.TTM_COVERS) : rej(new Error("boş")); s.onerror = () => { p = null; s.remove(); rej(new Error("exam-covers.js tapılmadı")); }; document.head.appendChild(s); }));
+  }
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), RC = {};
+  // obyekt neytral + iki "rəng kanalı" ilə çəkilib: qırmızı → əsas rəng, göy → ikinci rəng
+  function paint(ob, th) {
+    const k = ob + "|" + th; if (RC[k]) return RC[k];
+    return (RC[k] = need().then(C => new Promise((res, rej) => {
+      if (!C.o[ob]) return rej(new Error("obyekt yoxdur"));
+      const im = new Image(); im.onerror = rej;
+      im.onload = () => {
+        const cv = document.createElement("canvas"); cv.width = im.naturalWidth; cv.height = im.naturalHeight; const x = cv.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0);
+        const d = x.getImageData(0, 0, cv.width, cv.height), a = d.data, A = rgb(TH[th][3]), B = rgb(TH[th][4]);
+        for (let i = 0; i < a.length; i += 4) { if (!a[i + 3]) continue; const g = a[i + 1], r = Math.max(0, a[i] - g), b = Math.max(0, a[i + 2] - g); a[i] = g + r * A[0] + b * B[0]; a[i + 1] = g + r * A[1] + b * B[1]; a[i + 2] = g + r * A[2] + b * B[2]; }
+        x.putImageData(d, 0, 0); cv.toBlob(bl => bl ? res(URL.createObjectURL(bl)) : rej(new Error("blob")), "image/png");
+      };
+      im.src = "data:image/webp;base64," + C.o[ob];
+    })).catch(e => { delete RC[k]; throw e; }));
+  }
+  function hy(im) { // <img> səhifəyə düşəndə özü doldurur
+    im.onload = null; const ob = im.dataset.ob, ph = im.dataset.ph;
+    (ob ? paint(ob, im.dataset.th) : need().then(C => { if (!C.s[ph]) throw 0; return "data:image/webp;base64," + C.s[ph]; })).then(u => { im.src = u; im.classList.add("ok"); }).catch(() => { im.style.visibility = "hidden"; });
+  }
+
+  // ---------- fonlar (kodla çəkilir, şəkil faylı lazım deyil) ----------
+  const BC = {};
+  function bg(s, t) {
+    const k = s + "|" + t; if (BC[k]) return BC[k];
+    const [, d, m, a, b, lt] = TH[t], w = lt ? .55 : 1, W = lt ? "#fff" : a; let x = "";
+    const def = `<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${d}"/><stop offset=".55" stop-color="${m}"/><stop offset="1" stop-color="${d}"/></linearGradient><radialGradient id="r"><stop offset="0" stop-color="${a}" stop-opacity="${.5 * w}"/><stop offset="1" stop-color="${a}" stop-opacity="0"/></radialGradient><radialGradient id="r2"><stop offset="0" stop-color="${b}" stop-opacity="${.38 * w}"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></radialGradient><linearGradient id="w1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}" stop-opacity=".15"/><stop offset=".6" stop-color="${a}" stop-opacity=".75"/><stop offset="1" stop-color="${a}"/></linearGradient><linearGradient id="w2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${a}" stop-opacity=".08"/><stop offset=".55" stop-color="${a}" stop-opacity=".75"/><stop offset="1" stop-color="${a}" stop-opacity=".45"/></linearGradient><filter id="b" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="9"/></filter><filter id="B" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="70"/></filter>`;
+    const glow = `<ellipse cx="930" cy="470" rx="560" ry="380" fill="url(#r)"/>`;
+    if (s === "wave") { const p1 = "M0 235C170 60 330 130 500 0", p2 = "M190 720C420 560 560 640 760 668C990 700 1120 690 1280 575";
+      x = glow + `<path d="${p1}H0Z" fill="url(#w1)" opacity="${.85 * w}"/><path d="M80 170C300 110 480 150 690 0H500C330 130 220 90 80 170Z" fill="${W}" opacity=".16"/><path d="${p1}" fill="none" stroke="${a}" stroke-width="16" filter="url(#b)"/><path d="${p1}" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/><path d="${p2}V720Z" fill="url(#w2)"/><path d="M430 720C600 640 760 640 900 676C1060 715 1180 680 1280 575V720Z" fill="${d}" opacity="${lt ? .35 : .55}"/><path d="${p2}" fill="none" stroke="${a}" stroke-width="12" filter="url(#b)"/><path d="${p2}" fill="none" stroke="#fff" stroke-width="2.5" opacity=".75"/>`; }
+    else if (s === "aurora") x = `<g filter="url(#B)"><ellipse cx="180" cy="120" rx="300" ry="190" fill="${a}" opacity="${.6 * w}"/><ellipse cx="1060" cy="600" rx="380" ry="210" fill="${a}" opacity="${.65 * w}"/><ellipse cx="1130" cy="110" rx="240" ry="150" fill="${b}" opacity="${.42 * w}"/><ellipse cx="480" cy="700" rx="280" ry="130" fill="${m}"/></g>`;
+    else if (s === "rings") { x = glow; for (let i = 0; i < 8; i++) x += `<circle cx="960" cy="400" r="${130 + i * 95}" fill="none" stroke="${a}" stroke-width="${i % 3 ? 2 : 5}" opacity="${((lt ? .5 : .5) - i * .05).toFixed(2)}"/>`; x += `<circle cx="640" cy="205" r="13" fill="${b}"/><circle cx="1217" cy="172" r="9" fill="${a}"/><circle cx="700" cy="610" r="8" fill="${a}"/>`; }
+    else if (s === "grid") { let q = ""; for (let i = 40; i < 1280; i += 40) q += `M${i} 0V720`; for (let i = 40; i < 720; i += 40) q += `M0 ${i}H1280`; x = glow + `<path d="${q}" stroke="${a}" stroke-width="1" opacity=".22"/><path d="M0 600H1280M120 0V720" stroke="${a}" stroke-width="3" opacity=".4"/><path d="M0 560C160 560 230 330 400 330S640 620 800 560S1050 110 1280 60" fill="none" stroke="${b}" stroke-width="5" opacity=".6"/>`; }
+    else if (s === "diag") x = `<path d="M720 0H1280V720H420Z" fill="${a}" opacity="${lt ? .28 : .32}"/><path d="M860 0H1280V720H560Z" fill="${a}" opacity="${lt ? .3 : .36}"/><path d="M705 0H722L422 720H405Z" fill="${b}"/><path d="M0 610L250 720H0Z" fill="${a}" opacity=".5"/>` + glow;
+    else if (s === "dots") { x = glow; for (let j = 0; j < 9; j++) for (let i = 0; i < 16; i++) { const r = 2 + 8 * Math.max(0, (i + j) / 24 - .22); x += `<circle cx="${40 + i * 80}" cy="${40 + j * 80}" r="${r.toFixed(1)}" fill="${a}" opacity=".34"/>`; } x += `<circle cx="0" cy="0" r="190" fill="${a}" opacity=".4"/><circle cx="1280" cy="720" r="250" fill="${b}" opacity=".2"/>`; }
+    else if (s === "hex") { x = glow; for (let j = 0; j < 8; j++) for (let i = 0; i < 10; i++) { const cx = i * 150 + (j % 2 ? 75 : 0), cy = j * 130 - 30, o = Math.max(0, (cx / 1280 + cy / 1440) - .3) * .7; if (o < .04) continue; let q = ""; for (let n = 0; n < 6; n++) { const an = Math.PI / 3 * n + Math.PI / 6; q += (cx + 78 * Math.cos(an)).toFixed(0) + "," + (cy + 78 * Math.sin(an)).toFixed(0) + " "; } x += `<polygon points="${q}" fill="${a}" fill-opacity="${(i * 7 + j * 5) % 4 ? 0 : (o * .55).toFixed(2)}" stroke="${a}" stroke-width="2" stroke-opacity="${o.toFixed(2)}"/>`; } }
+    else x = glow + `<ellipse cx="150" cy="80" rx="420" ry="300" fill="url(#r2)"/>`;
+    return (BC[k] = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"><defs>${def}</defs><rect width="1280" height="720" fill="url(#g)"/>${x}</svg>`));
+  }
+
+  // ---------- yazı üslubu → CSS ----------
+  const rgba = (h, a) => { const c = rgb(h); return `rgba(${c.map(v => Math.round(v * 255)).join(",")},${a})`; };
+  const solid = c => c[0] === "#" ? c : "#" + GR[c.slice(2)][1].match(/#([0-9A-F]{6})/ig)[1].slice(1);
+  function css(l) {
+    const F = FT[l.f], g = l.c[0] !== "#", fc = solid(l.fc); let t = `font-family:'${F[0]}',Montserrat,${F[2]};font-weight:${l.w};letter-spacing:${(l.ls / 100).toFixed(3)}em;line-height:${l.lh};`, bx = "";
+    if (l.i) t += "font-style:italic;"; if (l.up) t += "text-transform:uppercase;"; if (l.op < 100) t += `opacity:${l.op / 100};`;
+    if (l.fx === "hollow") t += `color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:.028em ${solid(l.c)};`;
+    else if (g) t += `background:linear-gradient(180deg,${GR[l.c.slice(2)][1]});-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;`;
+    else t += `color:${l.c};`;
+    const sh = [];
+    if (l.fx === "shadow") sh.push(`0 .06em .22em ${rgba(fc, .5)}`);
+    else if (l.fx === "neon") sh.push(`0 0 .05em ${fc}`, `0 0 .22em ${fc}`, `0 0 .5em ${fc}`);
+    else if (l.fx === "outline" && !g) for (let n = 0; n < 16; n++) sh.push(`${(Math.cos(n * Math.PI / 8) * .055).toFixed(3)}em ${(Math.sin(n * Math.PI / 8) * .055).toFixed(3)}em 0 ${fc}`);
+    else if (l.fx === "outline") [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(v => sh.push(`${v[0] * .035}em ${v[1] * .035}em 0 ${fc}`));
+    else if (l.fx === "d3" && !g) { for (let n = 1; n <= 9; n++) sh.push(`${(n * .008).toFixed(3)}em ${(n * .014).toFixed(3)}em 0 ${fc}`); sh.push(`.1em .19em .2em rgba(0,0,0,.45)`); }
+    else if (l.fx === "d3") sh.push(`.02em .035em 0 ${fc}`, `.02em .035em 0 ${fc}`, `.02em .06em .08em rgba(0,0,0,.4)`);
+    if (sh.length) t += g ? `filter:${sh.map(s => `drop-shadow(${s})`).join(" ")};` : `text-shadow:${sh.join(",")};`;
+    if (l.u || l.fx === "line") t += `text-decoration:underline;text-decoration-color:${l.fx === "line" ? fc : "currentColor"};text-decoration-thickness:${l.fx === "line" ? ".12em" : ".06em"};text-underline-offset:.16em;`;
+    if (l.fx === "box") bx = `background:${l.fc[0] === "#" ? l.fc : `linear-gradient(180deg,${GR[l.fc.slice(2)][1]})`};padding:.32em .8em;border-radius:.7em;`;
+    if (l.fx === "glass") bx = `background:${rgba(fc, .16)};border:1px solid ${rgba(fc, .32)};-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:.36em .7em;border-radius:.7em;`;
+    return [t, bx];
+  }
+  const fit = (n, s) => { for (const [a, b] of s) if (n <= a) return b; return s[s.length - 1][1]; };
+  const BOOK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>';
+  // o: {ph, eager, tint, edit}
+  function html(ex, o) {
+    o = o || {}; const D = clean(ex.coverDesign), T = TH[D.t], ti = String(ex.title || "").trim(), to = String(ex.topic || "").trim();
+    const lay = (l, k, txt, base) => {
+      if (!l.on || (!txt && !o.edit)) return ""; font(l.f); const [t, b] = css(l), mv = k[0] === "x" ? `left:${l.x}%;top:${l.y}%;` : "", tr = (l.dx || l.dy || l.r) ? `transform:translate(${l.dx}cqw,${l.dy}cqw) rotate(${l.r}deg);` : "";
+      return `<div class="cs-l${k[0] === "x" ? " cs-x" : ""}" data-l="${k}" style="font-size:${(base * l.z).toFixed(2)}cqw;${mv}${tr}${b}">${k === "topic" && l.ic ? `<i style="color:${solid(l.c)}">${BOOK}</i>` : ""}<span style="${t}">${E(txt || "…")}</span></div>`;
+    };
+    const fi = D.h || D.br !== 100 ? `filter:hue-rotate(${D.h}deg) brightness(${D.br}%);` : "";
+    let B = `<img class="cs-bg" src="${bg(D.s, D.t)}" alt="" style="${D.ph ? "" : fi}" draggable="false">`;
+    if (D.ph === "own") B += `<img class="cs-bg ok" src="${D.img}" alt="" style="${fi}" draggable="false">`;
+    else if (PH[D.ph]) B += `<img class="cs-bg cs-as" src="${PX}" data-ph="${D.ph}" onload="ttmCS.hy(this)" alt="" style="${fi}" draggable="false">`;
+    else if (D.ph) B += `<img class="cs-bg ok" src="assets/exam-covers/${D.ph}.webp" alt="" style="${fi}" draggable="false" onerror="this.style.visibility='hidden'">`;
+    const lt = !D.ph && T[5], lc = D.lc ? solid(D.lc) : lt ? T[3] : "#FFFFFF";
+    return `<div class="ttm-cv cs${o.ph ? " ph" : ""}" style="--p:${o.tint || 0}" role="img" aria-label="${E((ti || "Sınaq") + (to ? " — " + to : ""))}">${B}
+      ${D.sh ? `<div class="cs-sh" style="${CL.includes(D.ph) ? "top:24%;" : ""}background:linear-gradient(${D.al === "right" ? 270 : 90}deg,${lt ? `rgba(255,255,255,${D.sh / 100})` : `rgba(4,10,28,${D.sh / 100})`} 0%,transparent 62%)"></div>` : ""}
+      ${D.ob ? `<img class="cs-ob cs-as" data-l="ob" data-ob="${D.ob}" data-th="${D.t}" src="${PX}" onload="ttmCS.hy(this)" alt="" draggable="false" style="left:${D.ox}%;top:${D.oy}%;width:${D.os}%;${D.of ? "transform:scaleX(-1);" : ""}">` : ""}
+      <div class="ttm-cv-tint"></div>
+      ${D.lg && !CL.includes(D.ph) ? `<div class="cs-lg" style="color:${lc}"><b style="background:${lc};color:${rgb(lc)[0] * .3 + rgb(lc)[1] * .59 + rgb(lc)[2] * .11 > .6 ? (lt ? T[3] : T[1]) : "#fff"}">TTM</b>${D.lt.trim() ? `<i></i><span>${E(D.lt)}</span>` : ""}</div>` : ""}
+      <div class="cs-g" style="left:${D.gx}%;top:${D.gy}%;width:${D.gw}%;align-items:${D.al === "center" ? "center" : D.al === "right" ? "flex-end" : "flex-start"};text-align:${D.al}">${lay(D.ly.badge, "badge", D.ly.badge.tx.trim(), 2.9)}${lay(D.ly.title, "title", ti || "Sınaq adı", fit(ti.length, [[16, 6.6], [26, 5.6], [42, 4.7], [64, 3.9], [999, 3.2]]))}${to || o.ph ? lay(D.ly.topic, "topic", to || "Mövzu / Bölmə", fit(to.length, [[40, 3.2], [70, 2.8], [999, 2.4]])) : ""}</div>
+      ${D.ex.map((l, i) => lay(l, "x" + i, l.tx, 3.4)).join("")}</div>`;
+  }
+  window.ttmCS = { TH, BG, FT, GR, FX, OB, PH, CL, clean, html, font, need, paint, hy, bg, css, layer, solid };
+})();
+</script>
 <script id="v5-covers-js">
 /* ===== v6: Sınaq üz qabıqları, geri sayım, bitmə vaxtı ===== */
 (function () {
@@ -22770,9 +23119,13 @@ html[data-nv=back] #view-admin .tab-panel.active,html[data-nv=back] #view-studen
     ["biology", "Biologiya", "#4D9F0C", "#14532D", "#65A30D", /biolog|hüceyrə|huceyre|genetika|botanika|zoologiya|anatom/i],
     ["physics", "Fizika", "#0284C7", "#0C2D5E", "#0EA5E9", /fizika|physic|mexanika|optika|elektrik|kinematika|dinamika|termodinam|maqnit/i],
     ["english", "İngilis dili", "#6D28D9", "#2E1065", "#7C3AED", /ingilis|english|grammar|vocabulary|reading|listening|tense/i],
+    ["literature", "Ədəbiyyat", "#BE123C", "#7F1D1D", "#E11D48", /^ədəbiyyat|^edebiyyat/i],
+    ["informatics", "İnformatika", "#475569", "#1E293B", "#64748B", /informatika|proqramlaşdırma|python/i],
+    ["general", "Ümumi", "#0B3C5D", "#0B3C5D", "#2A6FE6", /^ümumi/i],
   ];
+  const ALIAS = { literature: "azerbaijani", informatics: "physics", general: "mathematics" }; // bu fənlərin klassik şəkli yoxdur, 3D dizaynla açılır
   const BY = {}; CV.forEach(c => { BY[c[0]] = c; });
-  const src = k => DIR + (BY[k] ? k : "mathematics") + ".webp";
+  const src = k => DIR + (BY[k] ? ALIAS[k] || k : "mathematics") + ".webp";
   // .webp tapılmasa .png-ni yoxla, o da yoxdursa sınıq ikon görünməsin
   window.ttmCvErr = function (im) { const u = im.getAttribute("src") || ""; if (/\.webp$/.test(u)) { im.src = u.replace(/\.webp$/, ".png"); return; } im.onerror = null; im.style.visibility = "hidden"; };
   function guess(text) { const t = String(text || ""); const c = CV.find(c => c[5].test(t)); return c ? c[0] : ""; }
@@ -22786,6 +23139,7 @@ html[data-nv=back] #view-admin .tab-panel.active,html[data-nv=back] #view-studen
   const CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>';
   // üz qabığı HTML (şəkil sabit, mətn dəyişir). o.tint: 0..1 bənövşəyi qat
   function coverHTML(ex, o) {
+    if (ex.coverDesign && window.ttmCS) return ttmCS.html(ex, o);
     o = o || {}; const k = keysOf(ex), c = BY[k.cover];
     const t = String(ex.title || "").trim(), s = String(ex.topic || "").trim();
     const sz = t.length > 26 ? " xl" : t.length > 16 ? " l" : "";
@@ -22814,28 +23168,50 @@ html[data-nv=back] #view-admin .tab-panel.active,html[data-nv=back] #view-studen
   window.ttmExamEnded = e => { const x = endMs(e); return !isNaN(x) && Date.now() >= x; };
 
   // ---------------- Müəllim: fənn seçimi və önizləmə ----------------
-  const F = { subj: "", cover: "" };
+  const F = { subj: "", cover: "", design: null, auto: 1, all: 0, mine: null };
+  // hər müəllim yalnız öz fənnini görür; admin Riyaziyyatla başlayır, istəsə fənni dəyişir
+  const SK = { mathematics: /riyaz|hendes|cebr/, chemistry: /kimya/, geography: /cograf/, azerbaijani: /azerbaycan|ana dili|az dili/, literature: /edebiyyat/, history: /tarix/, biology: /biolog/, physics: /fizik/, english: /ingilis|english/, informatics: /informat/ };
+  const visSubj = () => { const m = F.mine; let a = m && m.length && !F.all ? m.slice() : CV.map(c => c[0]); if (F.subj && !a.includes(F.subj)) a.push(F.subj); return a; };
+  function subjNow() {
+    if (F.subj) return F.subj;
+    const g = guess(($("exam-title") || {}).value + " " + ($("exam-topic") || {}).value), m = F.mine;
+    return m && m.length ? (m.includes(g) ? g : m[0]) : g || "mathematics";
+  }
+  async function loadMine() {
+    try {
+      const u = auth.currentUser; if (!u) return;
+      const me = await db.collection("users").doc(u.uid).get(), role = me.exists && me.data().role;
+      if (role === "admin") { F.sa = 1; F.mine = ["mathematics"]; return paintTeacher(); }
+      if (role !== "teacher") return;
+      const d = await db.collection("teachers").doc(u.uid).get(), n = v2Norm(d.exists && d.data().subject || "");
+      F.mine = Object.keys(SK).filter(k => SK[k].test(n)); paintTeacher();
+    } catch (e) { console.warn("müəllim fənni:", e); }
+  }
+  if (typeof initAdminPanel === "function") { const oi = initAdminPanel; initAdminPanel = function (uid, sa) { const r = oi.apply(this, arguments); loadMine(); return r; }; }
+  if (window._adminInited) loadMine(); // giriş bu skriptdən əvvəl tamamlanıbsa
+  const cvApi = { set: d => { F.design = d; F.cover = ""; F.auto = 0; paintTeacher(); } };
   function paintTeacher() {
-    const box = $("exam-cover-subjects"), pv = $("exam-cover-preview"), alts = $("exam-cover-alts"); if (!box || !pv) return;
-    const auto = F.subj ? null : (guess(($("exam-title") || {}).value + " " + ($("exam-topic") || {}).value) || "mathematics");
-    const subj = F.subj || auto, cover = F.cover || subj;
+    const box = $("exam-cover-subjects"), pv = $("exam-cover-preview"); if (!box || !pv) return;
+    const subj = subjNow();
+    if (window.ttmCX && F.auto) F.design = ttmCX.def(subj) || (ALIAS[subj] ? ttmCX.defFor(subj) : null);
+    const vis = visSubj(), sk = vis.join() + F.sa + F.all;
+    if (box._k !== sk) { box._k = sk; box.innerHTML = vis.map(k => `<button type="button" data-k="${k}" style="--c:${BY[k][2]}" aria-pressed="false"><i></i>${BY[k][1]}</button>`).join("") + (F.sa ? `<button type="button" class="sw" data-all="1">${F.all ? "Yığ" : "Fənni dəyiş"}</button>` : ""); }
     $("exam-cover-subject").value = F.subj; $("exam-cover-id").value = F.cover && F.cover !== F.subj ? F.cover : "";
-    box.querySelectorAll("button").forEach(b => { const on = b.dataset.k === subj; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    box.querySelectorAll("button[data-k]").forEach(b => { const on = b.dataset.k === subj; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
     const t = ($("exam-title") || {}).value || "", s = ($("exam-topic") || {}).value || "";
-    pv.innerHTML = coverHTML({ title: t, topic: s, coverSubject: subj, coverId: cover }, { ph: !t.trim(), eager: true });
-    if (alts) alts.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.k === cover));
+    pv.innerHTML = coverHTML({ title: t, topic: s, coverSubject: subj, coverId: F.cover || subj, coverDesign: F.design }, { ph: !t.trim(), eager: true });
+    if (window.ttmCX) ttmCX.strip($("exam-cover-strip"), subj, F.design, cvApi);
   }
   function buildTeacher() {
     const fld = $("exam-cover-field"); if (!fld || fld._b) return; fld._b = 1;
-    $("exam-cover-subjects").innerHTML = CV.map(c => `<button type="button" data-k="${c[0]}" style="--c:${c[2]}" aria-pressed="false"><i></i>${c[1]}</button>`).join("");
-    $("exam-cover-alts").innerHTML = CV.map(c => `<button type="button" data-k="${c[0]}" aria-label="${c[1]} şablonu"><img src="${src(c[0])}" alt="" loading="lazy" onerror="ttmCvErr(this)"></button>`).join("");
-    $("exam-cover-subjects").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; F.subj = b.dataset.k; F.cover = ""; paintTeacher(); });
-    $("exam-cover-alts").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; F.cover = b.dataset.k; if (!F.subj) F.subj = guess(($("exam-title") || {}).value + " " + ($("exam-topic") || {}).value) || "mathematics"; paintTeacher(); });
-    $("exam-cover-altbtn").addEventListener("click", () => { const a = $("exam-cover-alts"); a.hidden = !a.hidden; $("exam-cover-altbtn").textContent = a.hidden ? "Başqa şablon seç" : "Şablon seçimini bağla"; });
+    $("exam-cover-subjects").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.all) { F.all = F.all ? 0 : 1; return paintTeacher(); } if (b.dataset.k !== subjNow()) { F.design = null; F.auto = 1; } F.subj = b.dataset.k; F.cover = ""; F.all = 0; if (F.sa) F.mine = [F.subj]; paintTeacher(); });
+    const op = t => () => { if (window.ttmCX) ttmCX.open(subjNow(), F.design, cvApi, t); };
+    $("exam-cover-altbtn").addEventListener("click", op("tpl")); $("exam-cover-edit").addEventListener("click", op("tx"));
+    $("exam-cover-preview").addEventListener("click", op("tx"));
     ["exam-title", "exam-topic"].forEach(id => { const el = $(id); if (el) el.addEventListener("input", paintTeacher); });
     const tf = $("exam-topic") && $("exam-topic").closest(".field");
     if (tf && tf.parentNode && tf.nextSibling !== fld) tf.after(fld);
-    paintTeacher();
+    paintTeacher(); setTimeout(paintTeacher, 0);
   }
 
   // ---------------- Müəllim: bitmə vaxtı + uzatma ----------------
@@ -22883,16 +23259,15 @@ html[data-nv=back] #view-admin .tab-panel.active,html[data-nv=back] #view-studen
   }
   window.ttmCoverSet = function (ex) {
     buildTeacher(); buildEnd();
-    if (ex) { const k = ex.coverSubject && BY[ex.coverSubject] ? ex.coverSubject : ""; F.subj = k; F.cover = ex.coverId && BY[ex.coverId] ? ex.coverId : ""; }
-    else { F.subj = ""; F.cover = ""; }
-    const a = $("exam-cover-alts"); if (a) { a.hidden = true; $("exam-cover-altbtn").textContent = "Başqa şablon seç"; }
+    if (ex) { const k = ex.coverSubject && BY[ex.coverSubject] ? ex.coverSubject : ""; F.subj = k; F.cover = ex.coverId && BY[ex.coverId] ? ex.coverId : ""; F.design = ex.coverDesign || null; F.auto = 0; }
+    else { F.subj = ""; F.cover = ""; F.design = null; F.auto = 1; F.all = 0; }
     if ($("exam-end")) { const e = ex ? endMs(ex) : NaN; $("exam-end").value = isNaN(e) ? "" : toLocalInput(e); endStatus(); }
     paintTeacher();
   };
   window.ttmCoverMeta = function () {
-    const subj = F.subj || guess(($("exam-title") || {}).value + " " + ($("exam-topic") || {}).value) || "mathematics";
+    const subj = subjNow();
     const v = ($("exam-end") || {}).value;
-    return { coverSubject: subj, coverId: F.cover && F.cover !== subj ? F.cover : subj, endAt: v ? new Date(v).toISOString() : null };
+    return { coverSubject: subj, coverId: F.cover && F.cover !== subj ? F.cover : subj, coverDesign: F.design ? JSON.parse(JSON.stringify(F.design)) : null, endAt: v ? new Date(v).toISOString() : null };
   };
   buildTeacher(); buildEnd();
 
@@ -22942,7 +23317,7 @@ html[data-nv=back] #view-admin .tab-panel.active,html[data-nv=back] #view-studen
     const av = exs.filter(e => stateOf(e, now) === "live" && !done.has(e.id)).sort((a, b) => startMs(b) - startMs(a));
     const up = exs.filter(e => stateOf(e, now) === "soon").sort((a, b) => startMs(a) - startMs(b));
     const list = av.concat(up).slice(0, 8);
-    const key = JSON.stringify(list.map(e => [e.id, e.title, e.topic, e.coverSubject, e.coverId, e.questionCount, e.timeLimitMinutes, e.activationAt, e.endAt || "", done.has(e.id)]).map(x => JSON.stringify(x)).sort()); // sıra dəyişməsi kartı yenidən çəkdirməsin
+    const key = JSON.stringify(list.map(e => [e.id, e.title, e.topic, e.coverSubject, e.coverId, e.coverDesign || 0, e.questionCount, e.timeLimitMinutes, e.activationAt, e.endAt || "", done.has(e.id)]).map(x => JSON.stringify(x)).sort()); // sıra dəyişməsi kartı yenidən çəkdirməsin
     if (key === lastKey) { tick(); return; } // dəyişiklik yoxdursa yenidən çəkmə (titrəmə olmasın)
     lastKey = key; items = list;
     const tr = $("xc-track");
@@ -23001,6 +23376,218 @@ html[data-nv=back] #view-admin .tab-panel.active,html[data-nv=back] #view-studen
   }, 1000);
   // ekrana qayıdanda dərhal yenilə
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { try { tick(); } catch (e) {} } });
+})();
+</script>
+<script id="v7-cover-editor">
+/* ===== v7: Üz qabığı redaktoru (müəllim) ===== */
+(function () {
+  const S = window.ttmCS; if (!S) return;
+  const $ = id => document.getElementById(id), E = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const J = x => JSON.parse(JSON.stringify(x)), say = t => { if (window.toast) toast(t); };
+  const OWN = { mathematics: ["pi", "root", "sum", "integral", "fx", "shapes", "calc"], azerbaijani: ["schwa", "abc", "open"], literature: ["open", "schwa"], english: ["en", "open"], chemistry: ["flask", "mol"], physics: ["atom", "magnet"], biology: ["dna", "leaf"], geography: ["globe"], history: ["column", "hour"], informatics: ["code"], general: ["clip", "cap"] };
+  const COM = ["clip", "cup", "clock", "cap", "target"];
+  const objs = s => [...new Set((OWN[s] || []).concat(COM))];
+  // hazır yazı üslubları (başlığa və ya seçilmiş yazıya)
+  const PS = {
+    klassik: ["Klassik", { f: "mont", w: 900, c: "#FFFFFF", fx: "shadow", fc: "#000000", ls: -2 }], neon: ["Neon", { f: "exo", w: 800, c: "#FFFFFF", fx: "neon", fc: "#22D3EE", ls: 2 }], d3: ["3D", { f: "pop", w: 900, c: "#FFFFFF", fx: "d3", fc: "#1D4ED8", ls: 0 }], qizil: ["Qızıl", { f: "play", w: 900, c: "g:gold", fx: "shadow", fc: "#000000", ls: 0 }],
+    kontur: ["Kontur", { f: "unb", w: 800, c: "#FFE45C", fx: "outline", fc: "#1E1B4B", ls: -2 }], poster: ["Poster", { f: "ant", w: 400, c: "#FFFFFF", fx: "none", fc: "#000000", ls: 2, up: 1 }], bos: ["Boş", { f: "mont", w: 900, c: "#FFFFFF", fx: "hollow", fc: "#000000", ls: 1 }], zerif: ["Zərif", { f: "cor", w: 700, c: "#FFFFFF", fx: "shadow", fc: "#000000", ls: 1 }],
+    yazma: ["Əlyazma", { f: "cav", w: 700, c: "#FFFFFF", fx: "none", fc: "#000000", ls: 0 }], retro: ["Retro", { f: "lob", w: 400, c: "g:fire", fx: "d3", fc: "#4A0D1A", ls: 0 }], sen: ["Şən", { f: "bal", w: 700, c: "#FFFFFF", fx: "d3", fc: "#DB2777", ls: 0 }], okean: ["Okean", { f: "nun", w: 900, c: "g:ocean", fx: "shadow", fc: "#000000", ls: 0 }],
+    marker: ["Marker", { f: "pop", w: 800, c: "#111827", fx: "box", fc: "#FDE047", ls: 0 }], suse: ["Şüşə", { f: "ral", w: 800, c: "#FFFFFF", fx: "glass", fc: "#FFFFFF", ls: 0 }]
+  };
+  const COLS = ["#FFFFFF", "#0B1220", "#1D4ED8", "#38BDF8", "#22C55E", "#A3E635", "#FACC15", "#FB923C", "#EF4444", "#F472B6", "#A855F7", "#94A3B8"];
+  const SVG = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const IC = { tpl: SVG('<rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="4" width="8" height="7" rx="2"/><rect x="3" y="13" width="8" height="7" rx="2"/><rect x="13" y="13" width="8" height="7" rx="2"/>'), bg: SVG('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M4 18l5.5-5 4 3.5 2.5-2 4 3.5"/>'), ob: SVG('<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>'), tx: SVG('<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'), pos: SVG('<path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/>'), un: SVG('<path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 6 6"/>'), re: SVG('<path d="M15 7l5 5-5 5"/><path d="M20 12H10a6 6 0 0 0-6 6"/>'), l: SVG('<path d="M4 6h16M4 12h10M4 18h13"/>'), c: SVG('<path d="M4 6h16M7 12h10M5.5 18h13"/>'), r: SVG('<path d="M4 6h16M10 12h10M7 18h13"/>') };
+  const ex = () => ({ title: ($("exam-title") || {}).value || "", topic: ($("exam-topic") || {}).value || "" });
+  const ls = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
+  const my = () => { const a = ls.get("ttm_cv_my"); return Array.isArray(a) ? a : []; };
+
+  const mk = (s, t, ob, ps, o) => { const li = S.TH[t][5], p = Object.assign({}, PS[ps][1]); if (li && p.c === "#FFFFFF") { p.c = S.TH[t][1 + 2]; p.fx = "none"; }
+    const top = li ? { c: "#22324A", fc: S.TH[t][3] } : {}; const bad = li ? { c: "#FFFFFF", fc: S.TH[t][3] } : { c: S.TH[t][2] }; return S.clean(Object.assign({ s, t, ob, ly: { title: p, topic: top, badge: bad } }, o)); };
+  const photo = (k, ps) => { const t = S.PH[k][1]; return S.clean({ s: "wave", t, ph: k, ob: "", ly: { title: PS[ps][1], badge: { c: S.TH[t][2] } } }); };
+  // fənnə uyğun hazır şablonlar
+  function templates(sj) {
+    const O = objs(sj), T = ["blue", "green", "purple", "orange", "teal", "red", "ice", "gold", "graphite", "pink", "sky", "cream", "mint"], B = ["wave", "aurora", "rings", "grid", "wave", "diag", "clean", "dots", "hex"], P = ["klassik", "klassik", "neon", "d3", "poster", "klassik", "klassik", "qizil", "kontur", "sen", "okean", "klassik", "klassik"];
+    const R = Object.keys(S.PH).filter(k => S.PH[k][0] === sj).map((k, i) => photo(k, i ? "klassik" : "klassik"));
+    for (let i = 0; i < 16; i++) R.push(mk(B[i % B.length], T[i % T.length], O[i % O.length], P[i % P.length]));
+    return R;
+  }
+  const defFor = sj => mk("wave", { literature: "red", informatics: "graphite", general: "blue" }[sj] || "blue", objs(sj)[0], "klassik");
+
+  let D = null, API = null, subj = "mathematics", ov = null, tab = "tpl", sel = "title", solo = false, hist = [], hi = 0, orig = "";
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const L = () => sel[0] === "x" ? D.ex[+sel.slice(1)] : D.ly[sel];
+  const cur = () => D ? S.clean(D) : S.clean({ ph: S.CL.includes(subj) ? subj : "", ob: S.CL.includes(subj) ? "" : objs(subj)[0] });
+
+  // ---------- formadakı şablon zolağı ----------
+  function strip(host, s, d, api) {
+    subj = s; API = api; const T = templates(s).slice(0, 9), k = s + "|" + T.length;
+    if (host._k !== k) {
+      host._k = k; const m = { title: "Sınaq", topic: "" };
+      host.innerHTML = (S.CL.includes(s) ? `<button type="button" data-i="-1" aria-label="Klassik üz qabığı">${window.ttmCoverHTML(Object.assign({ coverSubject: s, coverId: s }, m))}</button>` : "") + T.map((t, i) => `<button type="button" data-i="${i}" aria-label="Şablon ${i + 1}">${S.html(Object.assign({ coverDesign: t }, m))}</button>`).join("");
+      host.onclick = e => { const b = e.target.closest("button"); if (!b) return; const i = +b.dataset.i; API.set(i < 0 ? null : J(T[i])); };
+    }
+    host.querySelectorAll("button").forEach(b => { const i = +b.dataset.i; b.classList.toggle("on", i < 0 ? !d : !!d && same(d, T[i])); });
+  }
+
+  // ---------- redaktor ----------
+  function open(s, d, api, t) {
+    subj = s; API = api; D = d ? S.clean(d) : cur(); orig = JSON.stringify(d || null); hist = [JSON.stringify(D)]; hi = 0; tab = t || "tpl"; sel = "title"; solo = false;
+    if (ov) ov.remove();
+    ov = document.createElement("div"); ov.className = "cx"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Üz qabığı dizaynı");
+    ov.innerHTML = `<div class="cx-h"><button type="button" class="cx-ib" data-a="x">✕</button><b>Üz qabığı</b><button type="button" class="cx-ib" data-a="un" aria-label="Geri qaytar">${IC.un}</button><button type="button" class="cx-ib" data-a="re" aria-label="Təkrarla">${IC.re}</button><button type="button" class="cx-ok" data-a="ok">Hazır</button></div>
+      <div class="cx-m"><div class="cx-st"><div class="cx-cv"><div id="cx-pv"></div><i class="cx-gd v"></i><i class="cx-gd h"></i></div></div><div class="cx-p" id="cx-p"></div></div>
+      <div class="cx-t">${[["tpl", "Şablon"], ["bg", "Fon"], ["ob", "3D obyekt"], ["tx", "Yazı"], ["pos", "Yer"]].map(x => `<button type="button" data-t="${x[0]}">${IC[x[0]]}${x[1]}</button>`).join("")}</div>`;
+    document.body.appendChild(ov); document.body.style.overflow = "hidden";
+    ov.addEventListener("click", click); ov.addEventListener("input", input); ov.addEventListener("change", change); drag(ov.querySelector(".cx-cv"));
+    pv(); panel(true);
+    S.need().catch(() => say("3D obyektlər yüklənmədi — exam-covers.js faylını GitHub-a əlavə edin"));
+  }
+  function shut() { if (!ov) return; ov.remove(); ov = null; document.body.style.overflow = ""; }
+  function ask() {
+    const m = document.createElement("div"); m.className = "pq-ov"; m.style.zIndex = 5300;
+    m.innerHTML = `<div class="pq-sheet"><div class="pq-sh-h"><b>Dəyişikliklər saxlansın?</b></div><button type="button" class="pq-go" data-k="y">Saxla</button><button type="button" class="pq-ghost" data-k="n">Saxlama</button><button type="button" class="pq-ghost" data-k="c">Ləğv et</button></div>`;
+    m.onclick = e => { const k = e.target === m ? "c" : (e.target.closest("[data-k]") || { dataset: {} }).dataset.k; if (!k) return; m.remove(); if (k === "y") { API.set(J(D)); shut(); } else if (k === "n") shut(); };
+    document.body.appendChild(m);
+  }
+  function pv() {
+    const h = $("cx-pv"); if (!h) return; const e = ex(); h.innerHTML = S.html(Object.assign({ coverDesign: D }, e), { ph: !e.title.trim(), eager: true, edit: 1 });
+    mark(); const u = ov.querySelector('[data-a="un"]'), r = ov.querySelector('[data-a="re"]'); u.disabled = hi < 1; r.disabled = hi >= hist.length - 1;
+  }
+  function mark() { ov.querySelectorAll("#cx-pv .sel").forEach(x => x.classList.remove("sel")); const k = tab === "ob" ? "ob" : tab === "tx" || tab === "pos" ? sel : ""; const x = k && ov.querySelector(`#cx-pv [data-l="${k}"]`); if (x) x.classList.add("sel"); }
+  function commit() { D = S.clean(D); const j = JSON.stringify(D); if (j !== hist[hi]) { hist = hist.slice(0, hi + 1); hist.push(j); if (hist.length > 60) hist.shift(); hi = hist.length - 1; } pv(); }
+  function step(n) { const i = hi + n; if (i < 0 || i >= hist.length) return; hi = i; D = JSON.parse(hist[i]); if (!L()) sel = "title"; pv(); panel(); }
+
+  // ---------- panellər ----------
+  const chips = (a, v, k) => `<div class="cx-row">${a.map(x => `<button type="button" class="cx-c${x[0] === v ? " on" : ""}" data-s="${k}" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>`;
+  const sl = (lb, k, v, a, b, st, u) => `<label class="cx-s"><span>${lb}</span><input type="range" data-r="${k}" min="${a}" max="${b}" step="${st || 1}" value="${v}"><output>${v}${u || ""}</output></label>`;
+  const tg = (lb, k, on) => `<div class="cx-tl"><span>${lb}</span><button type="button" role="switch" aria-checked="${!!on}" aria-label="${lb}" class="${on ? "on" : ""}" data-g="${k}"></button></div>`;
+  const cols = (k, v, gr) => { const known = COLS.includes(v) || (v || "")[0] === "g"; return `<div class="cx-row"><label class="cx-sw${known || !v ? "" : " on"}" style="background:${known || !v ? "conic-gradient(red,#ff0,lime,cyan,blue,magenta,red)" : v}"><input type="color" data-c="${k}" value="${(v || "")[0] === "#" ? v : "#FFFFFF"}" aria-label="Öz rəngin"></label>${COLS.map(c => `<button type="button" class="cx-sw${c === v ? " on" : ""}" style="background:${c}" data-s="${k}" data-v="${c}" aria-label="${c}"></button>`).join("")}${gr ? Object.keys(S.GR).map(g => `<button type="button" class="cx-sw${"g:" + g === v ? " on" : ""}" style="background:linear-gradient(180deg,${S.GR[g][1]})" data-s="${k}" data-v="g:${g}" aria-label="${S.GR[g][0]}"></button>`).join("") : ""}</div>`; };
+  function panel(top) {
+    const h = $("cx-p"); if (!h) return; const y = h.scrollTop, xs = [...h.querySelectorAll(".cx-row")].map(r => r.scrollLeft);
+    ov.querySelectorAll(".cx-t button").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
+    h.innerHTML = { tpl: pTpl, bg: pBg, ob: pOb, tx: pTx, pos: pPos }[tab]();
+    h.scrollTop = top ? 0 : y; if (!top) h.querySelectorAll(".cx-row").forEach((r, i) => { if (xs[i]) r.scrollLeft = xs[i]; }); mark();
+  }
+  const card = (d, a) => `<button type="button" ${a} class="${same(S.clean(d), D) ? "on" : ""}">${S.html({ title: ex().title || "Sınaq adı", topic: ex().topic, coverDesign: d })}</button>`;
+  function pTpl() {
+    const m = my(), cl = S.CL.includes(subj) ? [S.clean({ ph: subj, t: "blue" })] : [];
+    return (m.length ? `<div class="cx-l">Mənim dizaynlarım</div><div class="cx-tg">${m.map((d, i) => `<div class="cx-w">${card(d, `data-my="${i}" style="width:100%"`)}<button type="button" class="del" data-dm="${i}" aria-label="Dizaynı sil">🗑</button></div>`).join("")}</div>` : "") +
+      `<div class="cx-l">Hazır şablonlar</div><div class="cx-tg">${cl.concat(templates(subj)).map((d, i) => card(d, `data-tp="${i}"`)).join("")}</div>
+      <button type="button" class="cx-b" data-a="save">Bu dizaynı yadda saxla</button>
+      ${tg("Yeni sınaqlarda avtomatik bu dizayn", "def", !!ls.get("ttm_cv_def_" + subj) && same(ls.get("ttm_cv_def_" + subj), D))}`;
+  }
+  function pBg() {
+    const fs = Object.keys(S.PH).filter(k => S.PH[k][0] === subj).concat(S.CL.includes(subj) ? [subj] : []);
+    return `<div class="cx-l">Rəng</div><div class="cx-row">${Object.keys(S.TH).map(k => `<button type="button" class="cx-th${D.t === k ? " on" : ""}" data-s="t" data-v="${k}"><i style="background:linear-gradient(135deg,${S.TH[k][1]},${S.TH[k][2]} 55%,${S.TH[k][3]})"></i>${S.TH[k][0]}</button>`).join("")}</div>
+      <div class="cx-l">Naxış</div><div class="cx-row">${Object.keys(S.BG).map(k => `<button type="button" class="cx-th${!D.ph && D.s === k ? " on" : ""}" data-s="s" data-v="${k}"><i style="background-image:url(&quot;${S.bg(k, D.t)}&quot;)"></i>${S.BG[k]}</button>`).join("")}</div>
+      <div class="cx-l">Şəkil</div>${fs.length ? `<div class="cx-tg">${fs.map(k => card(S.clean(Object.assign(J(D), { ph: k, ob: "" })), `data-s="ph" data-v="${k}"`)).join("")}</div>` : ""}
+      <label class="cx-b">${IC.bg.replace("<svg", '<svg width="20" height="20"')}${D.ph === "own" ? "Şəkli dəyiş" : "Qalereyadan öz şəklin"}<input type="file" accept="image/*" data-f="1"></label>
+      ${D.ph ? `<button type="button" class="cx-b r" data-a="noph">Şəkli götür</button>` : ""}
+      <div class="cx-l">Tənzimləmə</div>${sl("Çalar", "h", D.h, 0, 360, 5, "°")}${sl("Parlaqlıq", "br", D.br, 40, 160, 2, "%")}${sl(S.TH[D.t][5] && !D.ph ? "Ağartma" : "Qaraltma", "sh", D.sh, 0, 90, 5, "%")}`;
+  }
+  function pOb() {
+    return `<div class="cx-ob"><button type="button" class="no${D.ob ? "" : " on"}" data-s="ob" data-v="">Obyektsiz</button>${objs(subj).map(o => `<button type="button" class="${D.ob === o ? "on" : ""}" data-s="ob" data-v="${o}"><img class="cs-as" style="visibility:hidden" data-ob="${o}" data-th="${D.t}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onload="ttmCS.hy(this);this.style.visibility=''" alt="">${S.OB[o]}</button>`).join("")}</div>
+      ${D.ob ? `<div class="cx-l">Ölçü və yer</div>${sl("Ölçü", "os", D.os, 10, 110, 1, "%")}${sl("Sağa-sola", "ox", D.ox, -30, 95, 1, "%")}${sl("Yuxarı-aşağı", "oy", D.oy, -40, 95, 1, "%")}${tg("Güzgü kimi çevir", "of", D.of)}<p class="cx-n">Obyekti şəklin üstündə barmaqla da sürüşdürə bilərsən.</p>` : ""}`;
+  }
+  const names = () => [["badge", "Etiket"], ["title", "Başlıq"], ["topic", "Mövzu"]].concat(D.ex.map((x, i) => ["x" + i, "Yazı " + (i + 1)]));
+  const layRow = () => `<div class="cx-row">${names().map(x => `<button type="button" class="cx-c${sel === x[0] ? " on" : ""}" data-ly="${x[0]}">${x[1]}</button>`).join("")}${D.ex.length < 5 ? `<button type="button" class="cx-c" data-a="addx">+ Yazı</button>` : ""}</div>`;
+  function pTx() {
+    const l = L(), e = ex(), x = sel[0] === "x", v = x || sel === "badge" ? l.tx : sel === "title" ? e.title : e.topic, F = { f: l.f, w: l.w };
+    return `${layRow()}<div class="cx-l">Mətn</div>${x ? `<textarea class="cx-in" data-tx rows="2" maxlength="80">${E(v)}</textarea>` : `<input class="cx-in" data-tx type="text" maxlength="${sel === "badge" ? 40 : 120}" value="${E(v)}" placeholder="${sel === "title" ? "Sınaq adı" : sel === "topic" ? "Mövzu / Fənn" : "Etiket"}">`}
+      ${sel === "badge" ? `<div class="cx-row wrap" style="margin-top:8px">${["Sınaq", "Buraxılış", "Blok", "Kuiz", "KSQ", "BSQ", "Olimpiada", "Ev tapşırığı"].map(t => `<button type="button" class="cx-c${t === v ? " on" : ""}" data-bt="${t}">${t}</button>`).join("")}</div>` : ""}
+      ${tg("Göstər", "l.on", l.on)}
+      <div class="cx-l">Hazır üslublar</div><div class="cx-row">${Object.keys(PS).map(k => { const q = S.layer(Object.assign({}, PS[k][1]), "ex"), [t, b] = S.css(q); S.font(q.f); return `<button type="button" class="cx-ps" data-ps="${k}" aria-label="${PS[k][0]} üslubu"><span class="q" style="${E(b)}"><span style="${E(t)}">${PS[k][0]}</span></span></button>`; }).join("")}</div>
+      <div class="cx-l">Şrift</div><div class="cx-row">${Object.keys(S.FT).map(k => { S.font(k); return `<button type="button" class="cx-c${l.f === k ? " on" : ""}" style="font-family:'${S.FT[k][0]}',sans-serif;font-size:16px" data-s="l.f" data-v="${k}">${S.FT[k][0]}</button>`; }).join("")}</div>
+      <div class="cx-l">Yazı rəngi</div>${cols("l.c", l.c, 1)}
+      <div class="cx-l">Biçim</div><div class="cx-fs"><button type="button" class="${l.w >= 700 ? "on" : ""}" data-fm="b" aria-label="Qalın"><b>B</b></button><button type="button" class="${l.i ? "on" : ""}" data-fm="i" aria-label="Maili"><i>I</i></button><button type="button" class="${l.u ? "on" : ""}" data-fm="u" aria-label="Altıxətli"><u>U</u></button><button type="button" class="${l.up ? "on" : ""}" data-fm="up" aria-label="Böyük hərflər">AA</button>${["left", "center", "right"].map((a, i) => `<button type="button" class="${D.al === a ? "on" : ""}" data-s="al" data-v="${a}" aria-label="${["Sola", "Mərkəzə", "Sağa"][i]} düzləndir">${IC["lcr"[i]]}</button>`).join("")}</div>
+      ${sl("Ölçü", "l.z", Math.round(l.z * 100), 40, 300, 5, "%")}${sl("Qalınlıq", "l.w", l.w, 400, 900, 100)}${sl("Hərf arası", "l.ls", l.ls, -8, 40, 1)}${sl("Sətir arası", "l.lh", Math.round(l.lh * 100), 80, 200, 5, "%")}${sl("Şəffaflıq", "l.op", l.op, 10, 100, 5, "%")}
+      <div class="cx-l">Effekt</div>${chips(Object.keys(S.FX).map(k => [k, S.FX[k]]), l.fx, "l.fx")}
+      ${l.fx !== "none" && l.fx !== "hollow" ? `<div class="cx-l">Effekt rəngi</div>${cols("l.fc", l.fc, l.fx === "box")}` : ""}
+      ${sel === "topic" ? tg("Kitab işarəsi", "l.ic", l.ic) : ""}
+      <button type="button" class="cx-b" data-a="all">Şrifti bütün yazılara tətbiq et</button>
+      ${x ? `<button type="button" class="cx-b r" data-a="delx">Bu yazını sil</button>` : ""}`;
+  }
+  function pPos() {
+    const l = L(), x = sel[0] === "x";
+    return `<p class="cx-n">Yazını və ya obyekti şəklin üstündə barmaqla sürüşdür.</p>${layRow()}
+      ${x ? "" : tg("Yazıları tək-tək sürüşdür", "solo", solo)}
+      <div class="cx-l">Tez yerləşdir</div><div class="cx-9">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<button type="button" data-n="${i}" aria-label="${["Yuxarı", "Orta", "Aşağı"][i / 3 | 0]} ${["sol", "mərkəz", "sağ"][i % 3]}"></button>`).join("")}</div>
+      <div class="cx-l">Dəqiq</div>${x ? sl("Sağa-sola", "l.x", Math.round(l.x), -10, 100, 1, "%") + sl("Yuxarı-aşağı", "l.y", Math.round(l.y), -10, 100, 1, "%") : solo ? sl("Sağa-sola", "l.dx", Math.round(l.dx), -100, 100, 1) + sl("Yuxarı-aşağı", "l.dy", Math.round(l.dy), -60, 60, 1) : sl("Sağa-sola", "gx", Math.round(D.gx), -20, 90, 1, "%") + sl("Yuxarı-aşağı", "gy", Math.round(D.gy), -20, 95, 1, "%") + sl("Sətir eni", "gw", D.gw, 15, 100, 1, "%")}${sl("Fırlat", "l.r", l.r, -45, 45, 1, "°")}
+      <div class="cx-l">Logo</div>${tg("Loqonu göstər", "lg", D.lg)}${D.lg ? `<input class="cx-in" data-lt type="text" maxlength="40" value="${E(D.lt)}" placeholder="Mərkəzin və ya müəllimin adı">` : ""}
+      <button type="button" class="cx-b r" data-a="reset">Yerləri sıfırla</button>`;
+  }
+
+  // ---------- hadisələr ----------
+  function put(k, v) { if (k.slice(0, 2) === "l.") L()[k.slice(2)] = v; else D[k] = v; }
+  function field(id, v) { const el = $(id); if (!el) return; el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); }
+  function click(e) {
+    const b = e.target.closest("button"); if (!b || !ov) return; const d = b.dataset;
+    if (d.t) { tab = d.t; panel(true); return; }
+    if (d.a === "x") { JSON.stringify(D) === hist[0] && hist.length === 1 ? shut() : ask(); return; }
+    if (d.a === "ok") { const ch = hist.length > 1 && JSON.stringify(D) !== hist[0]; if (ch) API.set(J(D)); shut(); return; }
+    if (d.a === "un" || d.a === "re") return step(d.a === "un" ? -1 : 1);
+    if (d.dm) { const a = my(); a.splice(+d.dm, 1); ls.set("ttm_cv_my", a); return panel(); }
+    if (d.tp || d.my) { D = d.my ? S.clean(my()[+d.my]) : J((S.CL.includes(subj) ? [S.clean({ ph: subj, t: "blue" })] : []).concat(templates(subj))[+d.tp]); sel = "title"; commit(); ov.querySelectorAll("[data-tp],[data-my]").forEach(x => x.classList.toggle("on", x === b)); return; }
+    if (d.ly) { sel = d.ly; return panel(); }
+    if (d.ps) { const l = L(), p = PS[d.ps][1]; Object.assign(l, { i: 0, u: 0, up: 0 }, p); commit(); return panel(); }
+    if (d.bt) { L().tx = d.bt; commit(); return panel(); }
+    if (d.fm) { const l = L(); if (d.fm === "b") l.w = l.w >= 700 ? 500 : 800; else l[d.fm] = l[d.fm] ? 0 : 1; commit(); return panel(); }
+    if (d.n) { const i = +d.n, c = i % 3, r = i / 3 | 0, bx = ov.querySelector("#cx-pv .ttm-cv").getBoundingClientRect(), x = sel[0] === "x", el = ov.querySelector(x ? `#cx-pv [data-l="${sel}"]` : "#cx-pv .cs-g"); if (!el) return; const q = el.getBoundingClientRect(), w = x ? q.width / bx.width * 100 : D.gw, h = q.height / bx.height * 100; const X = [6, 50 - w / 2, 94 - w][c], Y = [D.lg && c === 0 ? 24 : 8, 50 - h / 2, 92 - h][r]; if (x) { L().x = X; L().y = Y; } else { D.gx = X; D.gy = Y; D.al = ["left", "center", "right"][c]; } commit(); return panel(); }
+    if (d.g) {
+      if (d.g === "solo") { solo = !solo; return panel(); }
+      if (d.g === "def") { const k = "ttm_cv_def_" + subj, on = same(ls.get(k), D); if (on) { try { localStorage.removeItem(k); } catch (er) {} } else ls.set(k, D); say(on ? "Avtomatik dizayn söndürüldü" : "Yeni sınaqlar bu dizaynla başlayacaq"); return panel(); }
+      const v = d.g.slice(0, 2) === "l." ? L()[d.g.slice(2)] : D[d.g]; put(d.g, v ? 0 : 1); commit(); return panel();
+    }
+    if (d.s) { put(d.s, d.v); if (d.s === "s") { D.ph = ""; if (!D.ob) D.ob = objs(subj)[0]; } if (d.s === "ph") D.ob = ""; commit(); return panel(); }
+    if (d.a === "noph") { D.ph = ""; D.img = ""; if (!D.ob) D.ob = objs(subj)[0]; commit(); return panel(); }
+    if (d.a === "addx") { D.ex.push(S.layer({ y: Math.min(90, 78 + D.ex.length * 5) }, "ex")); sel = "x" + (D.ex.length - 1); tab = "tx"; commit(); return panel(true); }
+    if (d.a === "delx") { D.ex.splice(+sel.slice(1), 1); sel = "title"; commit(); return panel(true); }
+    if (d.a === "all") { const f = L().f; Object.values(D.ly).concat(D.ex).forEach(l => { l.f = f; }); commit(); say("Şrift hamısına tətbiq edildi"); return; }
+    if (d.a === "reset") { const z = S.clean({}); ["gx", "gy", "gw", "al", "ox", "oy", "os"].forEach(k => { D[k] = z[k]; }); Object.values(D.ly).forEach(l => { l.dx = l.dy = l.r = 0; }); commit(); return panel(); }
+    if (d.a === "save") { const a = my(); if (a.some(x => same(x, D))) return say("Bu dizayn artıq saxlanılıb"); a.unshift(J(D)); if (!ls.set("ttm_cv_my", a.slice(0, 20))) return say("Yaddaş doludur — köhnə dizaynlardan silin"); say("Dizayn yadda saxlanıldı"); return panel(); }
+  }
+  function input(e) {
+    const t = e.target, r = t.dataset;
+    if (r.r) { let v = +t.value; const o = t.nextElementSibling; o.textContent = o.textContent.replace(/^-?[\d.]+/, v); if (r.r === "l.z" || r.r === "l.lh") v /= 100; put(r.r, v); pv(); }
+    else if (r.tx !== undefined) { if (sel === "title") field("exam-title", t.value); else if (sel === "topic") field("exam-topic", t.value); else L().tx = t.value; pv(); }
+    else if (r.lt !== undefined) { D.lt = t.value; pv(); }
+    else if (r.c) { put(r.c, t.value.toUpperCase()); t.parentNode.style.background = t.value; pv(); }
+  }
+  async function change(e) {
+    const t = e.target;
+    if (t.dataset.f) {
+      const f = t.files[0]; if (!f) return;
+      try { D.img = await shrink(f); D.ph = "own"; D.ob = ""; commit(); panel(); } catch (er) { console.warn(er); say("Şəkil oxunmadı, başqasını seçin"); }
+      return;
+    }
+    if (t.dataset.r || t.dataset.c || t.dataset.tx !== undefined || t.dataset.lt !== undefined) { commit(); if (t.dataset.c) panel(); }
+  }
+  function shrink(f) { // 16:9 kəsilir, ~100 KB-dan kiçik saxlanır
+    return new Promise((res, rej) => { const u = URL.createObjectURL(f), im = new Image(); im.onerror = () => { URL.revokeObjectURL(u); rej(new Error("img")); };
+      im.onload = () => { const W = 1000, H = 563, c = document.createElement("canvas"); c.width = W; c.height = H; const k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k, x = c.getContext("2d"); x.fillStyle = "#0B3C5D"; x.fillRect(0, 0, W, H); x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); URL.revokeObjectURL(u); let q = .78, d; do { d = c.toDataURL("image/jpeg", q); q -= .1; } while (d.length > 135000 && q > .25); res(d); }; im.src = u; });
+  }
+  // barmaqla sürüşdürmə + yapışan xətlər
+  function drag(h) {
+    let g = null; const gv = h.querySelector(".cx-gd.v"), gh = h.querySelector(".cx-gd.h");
+    h.addEventListener("pointerdown", e => {
+      const x = e.target.closest("[data-l]"); if (!x || g) return; const k = x.dataset.l, bx = h.getBoundingClientRect(); e.preventDefault();
+      if (k === "ob") { if (tab !== "ob") { tab = "ob"; panel(true); } } else if (sel !== k || (tab !== "tx" && tab !== "pos")) { sel = k; if (tab !== "pos") tab = "tx"; panel(true); }
+      const l = k === "ob" ? null : L(), md = k === "ob" ? "ob" : k[0] === "x" ? "x" : solo ? "s" : "g", el = md === "g" ? h.querySelector(".cs-g") : h.querySelector(`[data-l="${k}"]`), q = el.getBoundingClientRect();
+      g = { id: e.pointerId, X: e.clientX, Y: e.clientY, W: bx.width, H: bx.height, md, l, a: md === "ob" ? [D.ox, D.oy] : md === "x" ? [l.x, l.y] : md === "s" ? [l.dx, l.dy] : [D.gx, D.gy], c: [(q.left + q.width / 2 - bx.left) / bx.width * 100, (q.top + q.height / 2 - bx.top) / bx.height * 100], mv: 0 };
+      try { h.setPointerCapture(e.pointerId); } catch (er) {}
+    });
+    h.addEventListener("pointermove", e => {
+      if (!g || e.pointerId !== g.id) return; let dx = (e.clientX - g.X) / g.W * 100, dy = (e.clientY - g.Y) / g.H * 100; if (!g.mv && Math.abs(e.clientX - g.X) + Math.abs(e.clientY - g.Y) < 4) return; g.mv = 1;
+      const sx = Math.abs(g.c[0] + dx - 50) < 1.6, sy = Math.abs(g.c[1] + dy - 50) < 2.2; if (sx) dx = 50 - g.c[0]; if (sy) dy = 50 - g.c[1];
+      gv.style.cssText = `display:${sx ? "block" : "none"};left:50%`; gh.style.cssText = `display:${sy ? "block" : "none"};top:50%`;
+      const n = (v, d) => Math.round((v + d) * 10) / 10;
+      if (g.md === "ob") { D.ox = n(g.a[0], dx); D.oy = n(g.a[1], dy); } else if (g.md === "x") { g.l.x = n(g.a[0], dx); g.l.y = n(g.a[1], dy); } else if (g.md === "s") { g.l.dx = n(g.a[0], dx); g.l.dy = n(g.a[1], dy * g.H / g.W); } else { D.gx = n(g.a[0], dx); D.gy = n(g.a[1], dy); }
+      pv();
+    });
+    const up = e => { if (!g || e.pointerId !== g.id) return; const m = g.mv; g = null; gv.style.display = gh.style.display = "none"; if (m) { commit(); panel(); } };
+    h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
+  }
+  window.ttmCX = { open, strip, defFor, objs, def: s => { const d = ls.get("ttm_cv_def_" + s); return d ? S.clean(d) : null; } };
 })();
 </script>
 <style id="v5-calm">
